@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+factures.db
+static/uploads/temp_pdf/
+static/uploads/logo_*
+instance/

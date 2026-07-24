@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block title %}Mon Entreprise{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-building me-2 text-primary"></i>Configuration de mon entreprise</span>
+            </div>
+            <div class="card-body p-4">
+                <form action="{{ url_for('config') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <!-- Logo actuel -->
+                        <div class="col-md-4 text-center mb-4 border-end">
+                            <label class="form-label d-block fw-semibold">Logo de l'entreprise</label>
+                            {% if config_data.logo_filename %}
+                                <div class="mb-3 position-relative d-inline-block">
+                                    <img src="{{ url_for('static', filename='uploads/' + config_data.logo_filename) }}" alt="Logo" class="img-thumbnail" style="max-height: 120px; max-width: 100%;">
+                                    <a href="{{ url_for('delete_logo') }}" class="btn btn-sm btn-danger position-absolute top-0 start-100 translate-middle rounded-circle" title="Supprimer le logo">
+                                        <i class="fa-solid fa-times"></i>
+                                    </a>
+                                </div>
+                            {% else %}
+                                <div class="border rounded d-flex flex-column align-items-center justify-content-center py-4 bg-light mb-3" style="height: 120px;">
+                                    <i class="fa-solid fa-image text-muted fa-2x mb-1"></i>
+                                    <span class="text-muted small">Aucun logo</span>
+                                </div>
+                            {% endif %}
+                            <div class="input-group input-group-sm">
+                                <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                            </div>
+                            <div class="form-text text-start">Format suggéré : PNG ou JPG, taille max 2 Mo.</div>
+                        </div>
+
+                        <!-- Informations générales -->
+                        <div class="col-md-8">
+                            <div class="mb-3">
+                                <label for="nom" class="form-label fw-semibold">Nom de l'entreprise <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" id="nom" name="nom" value="{{ config_data.nom }}" required>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="siret" class="form-label fw-semibold">N° SIRET</label>
+                                    <input type="text" class="form-control" id="siret" name="siret" value="{{ config_data.siret or '' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="tva_intracom" class="form-label fw-semibold">N° TVA Intracommunautaire</label>
+                                    <input type="text" class="form-control" id="tva_intracom" name="tva_intracom" value="{{ config_data.tva_intracom or '' }}">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="email" class="form-label fw-semibold">Adresse Email</label>
+                                    <input type="email" class="form-control" id="email" name="email" value="{{ config_data.email or '' }}">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="telephone" class="form-label fw-semibold">Téléphone</label>
+                                    <input type="text" class="form-control" id="telephone" name="telephone" value="{{ config_data.telephone or '' }}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="adresse" class="form-label fw-semibold">Adresse postale</label>
+                        <textarea class="form-control" id="adresse" name="adresse" rows="3">{{ config_data.adresse or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="conditions_paiement" class="form-label fw-semibold">Conditions de paiement (affichées en bas de facture)</label>
+                        <textarea class="form-control" id="conditions_paiement" name="conditions_paiement" rows="3">{{ config_data.conditions_paiement or '' }}</textarea>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa-solid fa-save me-2"></i>Enregistrer la configuration
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
