@@ -411,7 +411,7 @@ def generer_facture_pdf(payment, school, path_to_save):
         alignment=1 # Centered
     )
     footer_elements.append(Paragraph("<i>Reçu strictement individuel. Toute tentative de reproduction frauduleuse est passible de poursuites.</i>", style_legal))
-    footer_elements.append(Paragraph(f"© {school.nom} - Année Scolaire {active_year.label} | Propulsé par ScolarZen", style_legal))
+    footer_elements.append(Paragraph(f"© {school.nom} - Année Scolaire {active_year.label} | Propulsé par zoePay", style_legal))
 
     story.append(KeepTogether(footer_elements))
 

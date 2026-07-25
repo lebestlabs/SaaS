@@ -18,7 +18,7 @@ from models import (
 from pdf_generator import generer_facture_pdf
 
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'scolarzen_super_secret_key_987654321')
+app.secret_key = os.environ.get('SECRET_KEY', 'zoepay_super_secret_key_987654321')
 
 # SQLite Database Setup
 db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'scolarzen.db')
@@ -103,12 +103,12 @@ with app.app_context():
     # Seed Default Global Super Admin
     if not User.query.filter_by(role='SUPER_ADMIN').first():
         sa = User(
-            username='super_admin',
-            email='superadmin@scolarzen.com',
+            username='Lebest',
+            email='superadmin@zoepay.com',
             role='SUPER_ADMIN',
             is_active=True
         )
-        sa.set_password('superadmin123')
+        sa.set_password('Lebest@')
         db.session.add(sa)
         db.session.commit()
 
@@ -338,7 +338,7 @@ def profile_2fa_qr():
 
     provisioning_uri = pyotp.totp.TOTP(user.totp_secret).provisioning_uri(
         name=user.username,
-        issuer_name="ScolarZen"
+        issuer_name="zoePay"
     )
 
     qr = qrcode.QRCode(version=1, box_size=10, border=5)
@@ -1484,7 +1484,7 @@ def payments_create():
 
     # Auto send confirmation SMS to tuteur if feature enabled
     if school.has_feature('feature.sms_notifications'):
-        sms_msg = f"ScolarZen: Paiement recu pour {student.nom} {student.prenom}. Montant: {amount} CFA. Reste du: {student.get_remaining_due(active_year)} CFA. Merci."
+        sms_msg = f"zoePay: Paiement recu pour {student.nom} {student.prenom}. Montant: {amount} CFA. Reste du: {student.get_remaining_due(active_year)} CFA. Merci."
         # Attempt father or mother contact
         recipient = student.contact_pere_tel or student.contact_mere_tel or student.tuteur_tel
         if recipient:
@@ -1645,7 +1645,7 @@ def school_notifications_trigger_manual(student_id):
     recipient = student.contact_pere_tel or student.contact_mere_tel or student.tuteur_tel
 
     if recipient:
-        msg = f"ScolarZen: Relance de solde pour l'élève {student.nom} {student.prenom}. Reste à devoir: {rem} CFA. Merci de régulariser."
+        msg = f"zoePay: Relance de solde pour l'élève {student.nom} {student.prenom}. Reste à devoir: {rem} CFA. Merci de régulariser."
         notif = Notification(
             school_id=school.id,
             student_id=student.id,

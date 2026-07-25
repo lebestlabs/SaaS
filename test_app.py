@@ -46,11 +46,11 @@ class ScolarZenTestCase(unittest.TestCase):
             # Seed global super admin if not exists
             if not User.query.filter_by(role='SUPER_ADMIN').first():
                 sa = User(
-                    username='super_admin',
+                    username='Lebest',
                     role='SUPER_ADMIN',
                     is_active=True
                 )
-                sa.set_password('superadmin123')
+                sa.set_password('Lebest@')
                 db.session.add(sa)
                 db.session.commit()
 
@@ -62,8 +62,8 @@ class ScolarZenTestCase(unittest.TestCase):
     def login_as_super_admin(self):
         return self.client.post('/login', data={
             'step': 'credentials',
-            'username': 'super_admin',
-            'password': 'superadmin123'
+            'username': 'Lebest',
+            'password': 'Lebest@'
         }, follow_redirects=True)
 
     def test_saas_multi_tenant_flow(self):

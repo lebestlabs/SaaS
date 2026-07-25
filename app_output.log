@@ -8,8 +8,4 @@
  * Restarting with stat
  * Debugger is active!
  * Debugger PIN: 123-396-847
-127.0.0.1 - - [25/Jul/2026 01:01:20] "GET /login HTTP/1.1" 200 -
- * Detected change in '/app/app.py', reloading
- * Restarting with stat
- * Debugger is active!
- * Debugger PIN: 123-396-847
+127.0.0.1 - - [25/Jul/2026 01:40:33] "GET /login HTTP/1.1" 200 -
