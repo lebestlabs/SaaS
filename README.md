@@ -1,85 +1,81 @@
-# FactuZen - Application de Création de Reçus et Factures en Python
+# zoePay - Logiciel SaaS Multi-Établissements de Gestion des Paiements de Scolarité
 
-**FactuZen** est une application Web Python moderne, élégante et robuste développée avec **Flask**, **SQLite** et **Bootstrap 5**. Elle permet de gérer facilement votre catalogue d'articles/services, vos clients, et de concevoir des factures professionnelles interactives avec calcul automatique des taxes (TVA) et des remises.
-
-Une fois qu'une facture est marquée comme **"Payée"**, l'application génère automatiquement un **Reçu de Paiement** (ou Facture Acquittée) au format PDF, téléchargeable en un clic.
+**zoePay** est une application Web Python moderne, élégante et robuste conçue avec **Flask**, **Flask-SQLAlchemy (SQLite)**, **Bootstrap 5**, et **ReportLab**. Elle offre une solution SaaS multi-écoles complète permettant aux établissements scolaires secondaires de suivre et de recouvrer efficacement les frais de scolarité, d'émettre des reçus de caisse officiels, d'importer des listes d'élèves en lot, et d'envoyer des rappels par SMS.
 
 ---
 
 ## 🚀 Fonctionnalités Clés
 
-1. **Mon Entreprise (Configuration émetteur) :**
-   - Renseignez vos coordonnées professionnelles (Nom, SIRET, N° TVA, Adresse).
-   - Téléversez (uploadez) votre **logo** pour qu'il apparaisse proprement sur vos documents PDF.
-   - Configurez vos conditions de paiement personnalisées.
+1. **Architecture SaaS Multi-Tenant :**
+   - **Super Admin global** : Gestion des établissements, des formules d'abonnements, journal d'audit global inviolable, et simulation temporelle.
+   - **Admin École** : Paramétrage des classes, configuration des barèmes de frais, gestion des comptables de caisse, et assistant d'importation d'élèves.
+   - **Comptable / Caissier** : Recherche d'élèves en un clic, calculatrice de solde interactive, et encaissement avec génération de reçu officiel.
+   - **Portail Parent** : Suivi de scolarité en lecture seule pour les parents d'élèves rattachés par leur contact téléphonique.
 
-2. **Gestion des Clients (CRUD) :**
-   - Créez, modifiez et listez vos clients avec adresse complète, SIRET, email et téléphone.
+2. **Moteur Évolutif de Calcul des Frais :**
+   - Établit dynamiquement le montant total dû selon 4 critères fondamentaux (Élève Affecté ou Non affecté par l'État, Niveau de classe d'examen ou non, et options de services souscrites comme la cantine ou le transport).
+   - Prise en charge complète des bourses en pourcentage (%) et des réductions forfaitaires (CFA).
+   - Versioning historique des tarifs pour figer les règles comptables sans altérer rétroactivement les paiements passés.
 
-3. **Catalogue d'Articles & Services (CRUD) :**
-   - Enregistrez vos prestations de services ou vos produits physiques.
-   - Associez-leur un prix unitaire HT et un taux de TVA par défaut (20%, 10%, 5.5%, etc.).
+3. **Génération de Reçus de Caisse Officiels (PDF) :**
+   - Réplique conforme de la structure administrative ivoirienne (Ministère de l'Éducation Nationale et de l'Alphabétisation / DESPS).
+   - Intègre les armoiries de la République, un QR Code cryptographique unique de validation d'authenticité, et la conversion automatique des montants en toutes lettres en français (ex: *Cinquante mille francs CFA*).
 
-4. **Création & Gestion Dynamique des Factures :**
-   - Interface interactive de création de factures.
-   - Ajoutez des lignes d'articles d'un simple clic ou chargez des articles préenregistrés depuis votre catalogue.
-   - Appliquez des **remises en % par ligne**, ou des **remises globales** (en % ou montant fixe HT) sur tout le document.
-   - Visualisez les totaux (Total HT brut, Montant des remises, Bases de TVA, Total TVA, Total TTC) calculés en temps réel.
-   - Suivi d'état : **Brouillon ➡️ Envoyée ➡️ Payée**.
-
-5. **Génération de PDF Professionnels :**
-   - Conception soignée et mise en page épurée via ReportLab.
-   - Si la facture est en brouillon/envoyée ➡️ Document intitulé "**FACTURE**".
-   - Si la facture est payée ➡️ Document intitulé "**FACTURE ACQUITTÉE / REÇU**".
+4. **Sécurité d'Entreprise :**
+   - Chiffrement fort des mots de passe.
+   - Double authentification (**2FA**) via TOTP (type Google Authenticator / Authy) avec génération de QR code d'activation.
+   - Journal d'audit inviolable chaîné cryptographiquement en SHA-256 (façon *hash-chain*) pour garantir l'intégrité de toutes les opérations financières.
 
 ---
 
-## 🛠️ Prérequis & Installation
+## 🔑 Identifiants d'Accès par Défaut
 
-Assurez-vous d'avoir Python 3.8+ installé sur votre machine.
+* **Super Admin Global :**
+  - **Identifiant :** `Lebest`
+  - **Mot de passe :** `Lebest@`
+  - **Adresse de connexion :** `http://localhost:5000/login`
 
-### 1. Cloner ou télécharger le dépôt
-Placez-vous dans le répertoire du projet.
+---
 
-### 2. Installer les dépendances
+## 🛠️ Installation & Démarrage rapide
+
+Assurez-vous d'avoir Python 3.8+ installé.
+
+### 1. Installer les dépendances
 Installez les bibliothèques requises en exécutant la commande suivante dans votre terminal :
 ```bash
-pip install Flask Flask-SQLAlchemy reportlab
+pip install Flask Flask-SQLAlchemy reportlab openpyxl num2words pyotp qrcode pillow
 ```
 
----
-
-## 🏃 Comment démarrer l'application ?
-
+### 2. Démarrer l'application
 Pour lancer le serveur de développement local :
-
 ```bash
 python3 app.py
 ```
 
-Une fois démarrée, ouvrez votre navigateur web favori et accédez à l'URL suivante :
+Une fois lancée, ouvrez votre navigateur et accédez à :
 👉 [**http://localhost:5000**](http://localhost:5000)
 
-L'application initialise automatiquement la base de données SQLite `factures.db` à son premier lancement ainsi qu'une configuration d'entreprise par défaut que vous pourrez modifier à votre guise dans l'onglet **"Mon Entreprise"**.
+L'application initialise automatiquement la base de données relationnelle `scolarzen.db` et configure le compte Super Admin `Lebest`.
 
 ---
 
-## 🧪 Exécuter les tests automatisés
+## 📖 Parcours d'Utilisation Typique (Démonstration)
 
-Un ensemble complet de tests unitaires et d'intégration a été conçu pour valider l'intégrité de la base de données, des calculs financiers et de la génération des PDF.
+1. **Connexion Super Admin :** Connectez-vous avec `Lebest` / `Lebest@`. Allez dans l'onglet **Écoles** et créez un établissement (ex: code d'accès à 4 chiffres `1234`).
+2. **Activation de l'École :** Allez sur `http://localhost:5000/register-school`, entrez le code `1234`, puis configurez le compte de l'administrateur de l'école (ex: `admin_cocody` / `password123`).
+3. **Configuration École :** Connectez-vous avec ce nouveau compte administrateur.
+   - Créez un Niveau (ex: `3ème` en cochant "classe d'examen").
+   - Créez une Classe physique (ex: `3ème 1`).
+   - Allez dans **Barèmes de frais** pour définir les tarifs (inscription, scolarité, examens blancs...).
+4. **Inscription ou Import :** Ajoutez des élèves manuellement ou via l'assistant d'import Excel.
+5. **Encaissement de Scolarité :** Allez dans l'onglet **Nouveau Paiement**, sélectionnez l'élève pour prévisualiser sa situation comptable, entrez le montant versé et validez. Le reçu officiel PDF ReportLab est immédiatement généré et disponible en téléchargement !
 
-Pour exécuter les tests :
+---
+
+## 🧪 Exécution des Tests
+
+Un ensemble de tests d'intégration complets valide le modèle relationnel, les bourses, le cycle de vie SaaS et la génération PDF :
 ```bash
 python3 -m unittest test_app.py
 ```
-
----
-
-## 📁 Structure du Projet
-
-* `app.py` : Point d'entrée de l'application Flask et définition de l'ensemble des routes (API et Web).
-* `models.py` : Schéma de base de données SQLite défini avec Flask-SQLAlchemy (Entreprise, Client, Article, Facture, Lignes). Contient la logique interne d'arrondi et de prorata des taxes.
-* `pdf_generator.py` : Logique de construction et de mise en page du PDF professionnel avec ReportLab.
-* `test_app.py` : Tests unitaires.
-* `templates/` : Fichiers HTML Jinja2 stylisés avec Bootstrap 5.
-* `static/` : Dossier contenant les feuilles de style CSS et les logos téléversés.
