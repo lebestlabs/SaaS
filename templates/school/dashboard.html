@@ -7,44 +7,44 @@
 <!-- Quick Stats Row -->
 <div class="row mb-4">
     <div class="col-md-3">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-turquoise);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-turquoise);">
                 <i class="fa-solid fa-user-graduate"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ total_students }}</div>
                 <div class="card-stat-label">Total Élèves</div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-blue);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-blue);">
                 <i class="fa-solid fa-percent"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ "%.1f" | format(recouvrement_rate) }}%</div>
                 <div class="card-stat-label">Taux Recouvrement</div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-accent);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-accent);">
                 <i class="fa-solid fa-clock"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ late_students_count }}</div>
                 <div class="card-stat-label">Élèves en retard</div>
             </div>
         </div>
     </div>
     <div class="col-md-3">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-yellow);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-orange);">
                 <i class="fa-solid fa-sack-dollar"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ total_paid_year }} CFA</div>
                 <div class="card-stat-label">Total Encaissé</div>
             </div>

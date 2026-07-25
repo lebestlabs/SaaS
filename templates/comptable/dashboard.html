@@ -7,33 +7,33 @@
 <!-- Quick Stats Row -->
 <div class="row mb-4">
     <div class="col-md-4">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-turquoise);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-turquoise);">
                 <i class="fa-solid fa-calculator"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ payments_count_today }}</div>
                 <div class="card-stat-label">Versements du jour</div>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-yellow);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-orange);">
                 <i class="fa-solid fa-cash-register"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ payments_amount_today }} CFA</div>
                 <div class="card-stat-label">Encaissé aujourd'hui</div>
             </div>
         </div>
     </div>
     <div class="col-md-4">
-        <div class="card-stat shadow-sm">
-            <div class="card-stat-icon" style="background-color: var(--color-accent);">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-purple);">
                 <i class="fa-solid fa-receipt"></i>
             </div>
-            <div>
+            <div class="card-stat-body">
                 <div class="card-stat-value">{{ total_receipts_emitted }}</div>
                 <div class="card-stat-label">Total Reçus Émis</div>
             </div>
