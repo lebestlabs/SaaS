@@ -1,0 +1,75 @@
+{% extends "layout.html" %}
+
+{% block title %}SMS & Relances{% endblock %}
+{% block page_title %}Centre de Notifications & Relances Automatiques{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- SMS Trigger Card -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-paper-plane text-success me-2"></i>Lancer une campagne</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Déclenchez une campagne automatique de rappel par SMS destinée à l'ensemble des parents d'élèves accusant un retard de paiement.
+                </p>
+
+                <form method="POST" action="{{ url_for('school_notifications_trigger_bulk') }}">
+                    <div class="mb-4">
+                        <label for="template" class="form-label small fw-semibold">Modèle de message (SMS)</label>
+                        <textarea class="form-control" id="template" name="template" rows="5" required>Chers parents, nous vous rappelons que le solde de la scolarité de {nom_eleve} présente un impayé de {reste_a_payer} CFA. Merci de régulariser au plus vite. Administration {nom_ecole}.</textarea>
+                        <div class="form-text small text-muted">Variables disponibles: `{nom_eleve}`, `{reste_a_payer}`, `{nom_ecole}`.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2.5" {% if not session.get('has_sms_notifications') %}disabled{% endif %}>
+                        <i class="fa-solid fa-bullhorn me-1"></i> Envoyer les SMS de Relance
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- History of sent SMS -->
+    <div class="col-lg-7 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-history text-primary me-2"></i>Historique des SMS envoyés</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Destinataire</th>
+                                <th>Élève</th>
+                                <th>Message</th>
+                                <th>Date d'envoi</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for notif in notifications %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ notif.recipient }}</td>
+                                <td>{{ notif.student.nom }} {{ notif.student.prenom }}</td>
+                                <td class="small">{{ notif.message }}</td>
+                                <td class="small text-muted">{{ notif.sent_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success py-1 px-2 rounded-pill">Envoyé</span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Aucune notification envoyée récemment.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

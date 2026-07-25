@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block title %}Infos École{% endblock %}
+{% block page_title %}Configuration de l'Établissement{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-school text-primary me-2"></i>Informations de l'établissement</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('school_config_route') }}" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nom" class="form-label small fw-semibold">Nom de l'école</label>
+                            <input type="text" class="form-control" id="nom" name="nom" value="{{ school.nom }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="code_etablissement" class="form-label small fw-semibold">Code Établissement (si applicable)</label>
+                            <input type="text" class="form-control" id="code_etablissement" name="code_etablissement" value="{{ school.code_etablissement or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="drena_zone" class="form-label small fw-semibold">DRENA / Zone régionale</label>
+                            <input type="text" class="form-control" id="drena_zone" name="drena_zone" value="{{ school.drena_zone or '' }}" placeholder="ex: DRENA Abidjan 3">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_telephone" class="form-label small fw-semibold">Contact Téléphonique</label>
+                            <input type="text" class="form-control" id="contact_telephone" name="contact_telephone" value="{{ school.contact_telephone or '' }}">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_email" class="form-label small fw-semibold">Contact Email</label>
+                            <input type="email" class="form-control" id="contact_email" name="contact_email" value="{{ school.contact_email or '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="color_accent" class="form-label small fw-semibold">Couleur d'accent du Reçu PDF</label>
+                            <input type="color" class="form-control form-control-color w-100" id="color_accent" name="color_accent" value="{{ school.color_accent or '#1B8A4B' }}">
+                            <div class="form-text small">Personnalise la couleur du bandeau titre de votre reçu officiel.</div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="address" class="form-label small fw-semibold">Adresse physique</label>
+                        <textarea class="form-control" id="address" name="address" rows="3">{{ school.address or '' }}</textarea>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="logo" class="form-label small fw-semibold">Logo de l'établissement</label>
+                        <input type="file" class="form-control" id="logo" name="logo" accept="image/*">
+                        {% if school.logo_filename %}
+                            <div class="mt-2 d-flex align-items-center gap-3">
+                                <img src="{{ url_for('static', filename='uploads/' + school.logo_filename) }}" alt="Logo actuel" class="img-thumbnail" style="max-height: 80px;">
+                                <a href="{{ url_for('school_delete_logo') }}" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-trash me-1"></i>Supprimer le logo</a>
+                            </div>
+                        {% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-corail px-4">Sauvegarder les configurations</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

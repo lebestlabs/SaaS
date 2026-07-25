@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+
+{% block title %}Recherche Élèves{% endblock %}
+{% block page_title %}Recherche des dossiers élèves{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <form class="d-flex gap-2" method="GET" action="{{ url_for('comptable_students') }}">
+            <input type="text" class="form-control" name="search" value="{{ search_query }}" placeholder="Rechercher par Nom, Matricule, Classe..." style="width: 350px;">
+            <button type="submit" class="btn btn-corail btn-sm">Rechercher</button>
+            {% if search_query %}
+                <a href="{{ url_for('comptable_students') }}" class="btn btn-light btn-sm text-secondary border">Effacer</a>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="card custom-table-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom & Prénoms</th>
+                        <th>Classe</th>
+                        <th>Statut</th>
+                        <th>Scolarité totale due</th>
+                        <th>Déjà payé</th>
+                        <th>Reste à verser</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-light text-dark font-monospace">{{ student.matricule }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ student.nom }} {{ student.prenom }}</div>
+                        </td>
+                        <td>{{ student.classe.name }}</td>
+                        <td>
+                            {% if student.statut == 'Affecté' %}
+                                <span class="badge bg-success-subtle text-success">Affecté(e)</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Non Affecté(e)</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">{{ student.get_total_due(active_year) }} CFA</td>
+                        <td class="text-success fw-bold">{{ student.get_total_paid(active_year) }} CFA</td>
+                        <td class="text-danger fw-bold">{{ student.get_remaining_due(active_year) }} CFA</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('payments_new') }}" class="btn btn-corail btn-xs py-1 px-3.5 fw-semibold rounded-3 text-white small" style="font-size: 0.75rem;">
+                                <i class="fa-solid fa-receipt me-1"></i>Encaisser
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="text-center py-4 text-muted">Veuillez effectuer une recherche ou aucun élève trouvé.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,99 @@
+{% extends "layout.html" %}
+
+{% block title %}Mon Profil{% endblock %}
+{% block page_title %}Mon Profil & Sécurité{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Profil info -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-user me-2 text-primary"></i>Informations personnelles</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('profile_update') }}">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Nom d'utilisateur</label>
+                        <input type="text" class="form-control" value="{{ user.username }}" readonly disabled>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Adresse email</label>
+                        <input type="email" class="form-control" id="email" name="email" value="{{ user.email or '' }}" required>
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm px-4">Sauvegarder les modifications</button>
+                </form>
+
+                <hr class="my-4">
+
+                <h6 class="fw-bold text-dark mb-3"><i class="fa-solid fa-key me-2 text-warning"></i>Changer de mot de passe</h6>
+                <form method="POST" action="{{ url_for('profile_password') }}">
+                    <div class="mb-3">
+                        <label for="old_password" class="form-label small">Ancien mot de passe</label>
+                        <input type="password" class="form-control" id="old_password" name="old_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label small">Nouveau mot de passe</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" minlength="6" required>
+                    </div>
+                    <button type="submit" class="btn btn-blue-outline btn-sm">Mettre à jour le mot de passe</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Double Authentification (2FA) -->
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white border-bottom py-3 d-flex align-items-center justify-content-between">
+                <h5 class="fw-bold mb-0 text-dark"><i class="fa-solid fa-shield-halved me-2 text-danger"></i>Double Authentification (2FA)</h5>
+                {% if user.is_2fa_enabled %}
+                    <span class="badge bg-success-subtle text-success py-1.5 px-3 rounded-pill">Actif</span>
+                {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary py-1.5 px-3 rounded-pill">Inactif</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    La double authentification ajoute une couche de sécurité supplémentaire à votre compte. Pour vous connecter, vous devrez fournir votre mot de passe et un code temporaire à 6 chiffres depuis votre smartphone.
+                </p>
+
+                {% if user.is_2fa_enabled %}
+                    <div class="alert alert-success d-flex align-items-center gap-2 small">
+                        <i class="fa-solid fa-circle-check fs-5"></i>
+                        <span>La protection 2FA est actuellement activée sur votre compte. Vos informations sont hautement sécurisées.</span>
+                    </div>
+                    <form method="POST" action="{{ url_for('profile_2fa_disable') }}">
+                        <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Voulez-vous vraiment désactiver la double authentification ?');">
+                            Désactiver la Double Authentification
+                        </button>
+                    </form>
+                {% else %}
+                    <div class="alert alert-warning small">
+                        La double authentification n'est pas encore activée. Pour l'activer, suivez les étapes ci-dessous.
+                    </div>
+
+                    <div class="row align-items-center">
+                        <div class="col-sm-5 text-center mb-3 mb-sm-0">
+                            <!-- QR Code generation URL -->
+                            <img src="{{ url_for('profile_2fa_qr') }}" alt="QR Code 2FA" class="img-fluid border p-2 rounded bg-white shadow-sm" style="max-width: 150px;">
+                        </div>
+                        <div class="col-sm-7">
+                            <h6 class="fw-bold text-dark small mb-1">Étape 1 : Scannez le QR Code</h6>
+                            <p class="text-muted small mb-3">Téléchargez une application de validation (ex: Google Authenticator, Authy) et scannez ce code.</p>
+
+                            <h6 class="fw-bold text-dark small mb-1">Étape 2 : Confirmez avec le code</h6>
+                            <form method="POST" action="{{ url_for('profile_2fa_enable') }}">
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm text-center font-monospace" name="otp_code" placeholder="000000" maxlength="6" required autocomplete="off">
+                                </div>
+                                <button type="submit" class="btn btn-corail btn-sm w-100">Activer le 2FA</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

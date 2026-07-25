@@ -1,0 +1,131 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Classes{% endblock %}
+{% block page_title %}Niveaux d'Enseignement & Classes d'Études{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Level Creation / Management Column -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-plus-circle text-success me-2"></i>Créer un Niveau</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('classes_level_create') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label small fw-semibold">Nom du Niveau</label>
+                        <input type="text" class="form-control" id="name" name="name" placeholder="ex: 6ème, 3ème, Terminale D" required>
+                    </div>
+                    <div class="form-check form-switch mb-3">
+                        <input class="form-check-input" type="checkbox" id="is_exam" name="is_exam" value="y">
+                        <label class="form-check-input-label small fw-semibold" for="is_exam">Niveau de classe d'examen ?</label>
+                        <div class="form-text small">Si coché, les élèves de ce niveau seront soumis aux frais d'examens paramétrés (Examen Blanc, etc.).</div>
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Ajouter le Niveau</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-layer-group text-primary me-2"></i>Niveaux Existants</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for level in levels %}
+                    <li class="list-group-item d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <span class="fw-bold text-dark">{{ level.name }}</span>
+                            {% if level.is_exam %}
+                                <span class="badge bg-danger-subtle text-danger ms-2 small">Classe d'Examen</span>
+                            {% endif %}
+                        </div>
+                        <div class="d-inline-flex gap-1">
+                            <form method="POST" action="{{ url_for('classes_level_delete', level_id=level.id) }}">
+                                <button type="submit" class="btn btn-light btn-sm" onclick="return confirm('Supprimer ce niveau supprimera également toutes ses classes et barèmes de frais ?');">
+                                    <i class="fa-solid fa-trash text-danger"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="list-group-item text-center py-4 text-muted">Aucun niveau d'étude enregistré.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class physical Creation / Management Column -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-plus-circle text-success me-2"></i>Créer une Classe physique</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('classes_class_create') }}">
+                    <div class="row align-items-end">
+                        <div class="col-md-5 mb-3 mb-md-0">
+                            <label for="level_id" class="form-label small fw-semibold">Rattacher au Niveau</label>
+                            <select class="form-select" id="level_id" name="level_id" required>
+                                <option value="">Choisir un niveau...</option>
+                                {% for level in levels %}
+                                <option value="{{ level.id }}">{{ level.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-5 mb-3 mb-md-0">
+                            <label for="class_name" class="form-label small fw-semibold">Nom de la Classe</label>
+                            <input type="text" class="form-control" id="class_name" name="class_name" placeholder="ex: 6ème A, Terminale D1" required>
+                        </div>
+                        <div class="col-md-2">
+                            <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Ajouter</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-sitemap text-primary me-2"></i>Classes physiques d'études</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Classe</th>
+                                <th>Niveau d'Enseignement</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for classe in classes %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ classe.name }}</td>
+                                <td>
+                                    <span class="badge bg-light text-dark border">{{ classe.level.name }}</span>
+                                </td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('classes_class_delete', class_id=classe.id) }}">
+                                        <button type="submit" class="btn btn-light btn-sm" onclick="return confirm('Voulez-vous supprimer cette classe ?');">
+                                            <i class="fa-solid fa-trash text-danger"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Aucune classe physique enregistrée.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+
+{% block title %}Abonnements & Plans{% endblock %}
+{% block page_title %}Gestion des Abonnements SaaS{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Manual Assign Plan Form -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-file-invoice-dollar text-warning me-2"></i>Attribuer / Changer Plan</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('super_admin_plan_assign') }}">
+                    <div class="mb-3">
+                        <label for="school_id" class="form-label small fw-semibold">Établissement</label>
+                        <select class="form-select" id="school_id" name="school_id" required>
+                            <option value="">Sélectionner une école...</option>
+                            {% for school in schools %}
+                            <option value="{{ school.id }}">{{ school.nom }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="plan_code" class="form-label small fw-semibold">Nouveau Plan</label>
+                        <select class="form-select" id="plan_code" name="plan_code" required>
+                            <option value="">Sélectionner un plan...</option>
+                            {% for plan in plans %}
+                            <option value="{{ plan.code }}">{{ plan.name }} ({{ plan.price_annual }} CFA/an)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="duration_days" class="form-label small fw-semibold">Durée d'abonnement (Jours)</label>
+                        <input type="number" class="form-control" id="duration_days" name="duration_days" placeholder="ex: 365, ou vide pour la durée par défaut">
+                        <div class="form-text small text-muted">Laissez vide pour appliquer la durée standard du plan.</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Mettre à jour l'abonnement</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active subscriptions status overview -->
+    <div class="col-lg-8 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-gem text-primary me-2"></i>Catalogue des Plans & Tarifs SaaS</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Code Plan</th>
+                                <th>Nom</th>
+                                <th>Tarif Annuel</th>
+                                <th>Durée standard</th>
+                                <th>Fonctionnalités incluses</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for plan in plans %}
+                            <tr>
+                                <td class="fw-bold text-primary">{{ plan.code }}</td>
+                                <td>{{ plan.name }}</td>
+                                <td>{{ plan.price_annual }} CFA</td>
+                                <td>{% if plan.duration_days %}{{ plan.duration_days }} jours{% else %}Illimitée{% endif %}</td>
+                                <td>
+                                    <div class="small text-muted" style="max-height: 100px; overflow-y: auto;">
+                                        {% for feature in plan.features_list %}
+                                            <span class="badge bg-light text-dark mb-1">{{ feature }}</span>
+                                        {% endfor %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

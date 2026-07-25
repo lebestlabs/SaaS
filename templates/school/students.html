@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Élèves{% endblock %}
+{% block page_title %}Fiches Élèves & Inscriptions{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12 d-flex justify-content-between align-items-center">
+        <!-- Search form -->
+        <form class="d-flex gap-2" method="GET" action="{{ url_for('students_list') }}">
+            <input type="text" class="form-control" name="search" value="{{ search_query }}" placeholder="Rechercher par Nom, Matricule..." style="width: 300px;">
+            <select class="form-select" name="classe_id" style="width: 200px;">
+                <option value="">Toutes les classes</option>
+                {% for c in classes %}
+                <option value="{{ c.id }}" {% if selected_classe_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-blue-outline btn-sm">Filtrer</button>
+            {% if search_query or selected_classe_id %}
+                <a href="{{ url_for('students_list') }}" class="btn btn-light btn-sm text-secondary border">Effacer</a>
+            {% endif %}
+        </form>
+
+        <!-- Create Button -->
+        <button type="button" class="btn btn-corail btn-sm" data-bs-toggle="modal" data-bs-target="#modalAddStudent">
+            <i class="fa-solid fa-user-plus me-1"></i> Ajouter un élève
+        </button>
+    </div>
+</div>
+
+<!-- Modal manually add student -->
+<div class="modal fade" id="modalAddStudent" tabindex="-1" aria-labelledby="modalAddStudentLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content rounded-4 border-0 shadow">
+            <form method="POST" action="{{ url_for('students_create') }}">
+                <div class="modal-header bg-corail text-white rounded-top-4" style="background-color: var(--color-accent) !important;">
+                    <h5 class="modal-title fw-bold" id="modalAddStudentLabel"><i class="fa-solid fa-graduation-cap me-2"></i>Inscrire un nouvel élève</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="matricule" class="form-label small fw-semibold">Matricule (Unique)</label>
+                            <input type="text" class="form-control" id="matricule" name="matricule" placeholder="ex: 20260728A" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="nom" class="form-label small fw-semibold">Nom de famille</label>
+                            <input type="text" class="form-control" id="nom" name="nom" required>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="prenom" class="form-label small fw-semibold">Prénoms</label>
+                            <input type="text" class="form-control" id="prenom" name="prenom" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="sexe" class="form-label small fw-semibold">Genre / Sexe</label>
+                            <select class="form-select" id="sexe" name="sexe" required>
+                                <option value="Masculin">Masculin</option>
+                                <option value="Féminin">Féminin</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="statut" class="form-label small fw-semibold">Statut affectation</label>
+                            <select class="form-select" id="statut" name="statut" required>
+                                <option value="Affecté">Affecté(e) de l'État</option>
+                                <option value="Non affecté">Non affecté(e)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="classe_id_form" class="form-label small fw-semibold">Rattacher à la Classe</label>
+                            <select class="form-select" id="classe_id_form" name="classe_id" required>
+                                <option value="">Choisir une classe...</option>
+                                {% for c in classes %}
+                                <option value="{{ c.id }}">{{ c.name }} ({{ c.level.name }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="date_naissance" class="form-label small fw-semibold">Date de naissance</label>
+                            <input type="date" class="form-control" id="date_naissance" name="date_naissance" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="lieu_naissance" class="form-label small fw-semibold">Lieu de naissance</label>
+                            <input type="text" class="form-control" id="lieu_naissance" name="lieu_naissance">
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold text-secondary border-top pt-3 mt-3 mb-3">Contacts Tuteur / Parents</h6>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_pere_nom" class="form-label small">Nom du Père</label>
+                            <input type="text" class="form-control form-control-sm" id="contact_pere_nom" name="contact_pere_nom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_pere_tel" class="form-label small">Téléphone du Père (+225 XX XX XX XX XX)</label>
+                            <input type="text" class="form-control form-control-sm" id="contact_pere_tel" name="contact_pere_tel">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_mere_nom" class="form-label small">Nom de la Mère</label>
+                            <input type="text" class="form-control form-control-sm" id="contact_mere_nom" name="contact_mere_nom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="contact_mere_tel" class="form-label small">Téléphone de la Mère (+225 XX XX XX XX XX)</label>
+                            <input type="text" class="form-control form-control-sm" id="contact_mere_tel" name="contact_mere_tel">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="tuteur_nom" class="form-label small">Nom du Tuteur légal</label>
+                            <input type="text" class="form-control form-control-sm" id="tuteur_nom" name="tuteur_nom">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tuteur_tel" class="form-label small">Téléphone du Tuteur (+225 XX XX XX XX XX)</label>
+                            <input type="text" class="form-control form-control-sm" id="tuteur_tel" name="tuteur_tel">
+                        </div>
+                    </div>
+                    <div class="form-text small text-muted">Alerte : Au moins un parent ou tuteur légal doit être renseigné avec un contact valide au format +225 pour que l'inscription aboutisse.</div>
+                </div>
+                <div class="modal-footer bg-light">
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-corail btn-sm">Enregistrer l'élève</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Students list table -->
+<div class="card custom-table-card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-custom mb-0">
+                <thead>
+                    <tr>
+                        <th>Matricule</th>
+                        <th>Nom & Prénoms</th>
+                        <th>Classe</th>
+                        <th>Genre</th>
+                        <th>Statut</th>
+                        <th>Bourses / Réductions</th>
+                        <th>Total Dû</th>
+                        <th>Total Payé</th>
+                        <th>Solde (Reste)</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>
+                            <span class="badge bg-light text-dark font-monospace">{{ student.matricule }}</span>
+                        </td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ student.nom }} {{ student.prenom }}</div>
+                            <div class="text-muted small">Né le: {{ student.date_naissance.strftime('%d/%m/%Y') }}</div>
+                        </td>
+                        <td>{{ student.classe.name }}</td>
+                        <td>{{ student.sexe }}</td>
+                        <td>
+                            {% if student.statut == 'Affecté' %}
+                                <span class="badge bg-success-subtle text-success">Affecté(e)</span>
+                            {% else %}
+                                <span class="badge bg-secondary-subtle text-secondary">Non Affecté(e)</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div class="small text-muted">
+                                {% if student.bourse_percent > 0 %}
+                                    Bourse: {{ student.bourse_percent }}%<br>
+                                {% endif %}
+                                {% if student.reduction_montant > 0 %}
+                                    Réd: -{{ student.reduction_montant }} CFA
+                                {% endif %}
+                                {% if student.bourse_percent <= 0 and student.reduction_montant <= 0 %}
+                                    Aucune
+                                {% endif %}
+                            </div>
+                        </td>
+                        <td class="fw-bold">{{ student.get_total_due(active_year) }} CFA</td>
+                        <td class="text-success fw-bold">{{ student.get_total_paid(active_year) }} CFA</td>
+                        <td class="text-danger fw-bold">{{ student.get_remaining_due(active_year) }} CFA</td>
+                        <td class="text-end">
+                            <div class="d-inline-flex gap-1">
+                                <!-- Reassign Class Button -->
+                                <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalReassign{{ student.id }}" title="Réaffecter de classe">
+                                    <i class="fa-solid fa-arrows-split-up-and-left text-primary"></i>
+                                </button>
+
+                                <!-- Manage Discounts Button -->
+                                <button type="button" class="btn btn-light btn-sm" data-bs-toggle="modal" data-bs-target="#modalDiscount{{ student.id }}" title="Bourses & Réductions">
+                                    <i class="fa-solid fa-gift text-warning"></i>
+                                </button>
+
+                                <!-- Delete student -->
+                                <form method="POST" action="{{ url_for('students_delete', student_id=student.id) }}">
+                                    <button type="submit" class="btn btn-light btn-sm" title="Supprimer l'élève" onclick="return confirm('Supprimer cet élève supprimera également tout son historique de paiement ?');">
+                                        <i class="fa-solid fa-trash text-danger"></i>
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Modal Reassign -->
+                            <div class="modal fade text-start" id="modalReassign{{ student.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="POST" action="{{ url_for('students_reassign', student_id=student.id) }}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title fw-bold">Réaffecter {{ student.nom }}</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label class="form-label small">Classe Actuelle</label>
+                                                    <input type="text" class="form-control" value="{{ student.classe.name }}" readonly disabled>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="new_classe_id_{{ student.id }}" class="form-label small">Nouvelle Classe</label>
+                                                    <select class="form-select" id="new_classe_id_{{ student.id }}" name="classe_id" required>
+                                                        {% for c in classes %}
+                                                        <option value="{{ c.id }}" {% if student.classe_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-primary btn-sm">Muter l'élève</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal Discounts -->
+                            <div class="modal fade text-start" id="modalDiscount{{ student.id }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="POST" action="{{ url_for('students_discounts', student_id=student.id) }}">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title fw-bold">Bourses & Exonérations</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="text-muted small">Attribuez des déductions exceptionnelles pour cet élève.</p>
+                                                <div class="mb-3">
+                                                    <label for="bourse_percent_{{ student.id }}" class="form-label small">Pourcentage de bourse (%) sur la scolarité</label>
+                                                    <input type="number" step="0.1" class="form-control" id="bourse_percent_{{ student.id }}" name="bourse_percent" value="{{ student.bourse_percent }}" placeholder="0.0">
+                                                    <div class="form-text small">La réduction s'applique uniquement sur les frais de scolarité de la formule.</div>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="reduction_montant_{{ student.id }}" class="form-label small">Réduction forfaitaire directe (CFA) sur le total</label>
+                                                    <input type="number" class="form-control" id="reduction_montant_{{ student.id }}" name="reduction_montant" value="{{ student.reduction_montant }}" placeholder="0">
+                                                    <div class="form-text small">La réduction est directement soustraite du total global dû.</div>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-corail btn-sm">Sauvegarder les remises</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="10" class="text-center py-4 text-muted">Aucun élève enregistré.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

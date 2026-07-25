@@ -1,0 +1,79 @@
+{% extends "layout.html" %}
+
+{% block title %}Espace Comptabilité{% endblock %}
+{% block page_title %}Tableau de Bord du Caissier{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card-stat shadow-sm">
+            <div class="card-stat-icon" style="background-color: var(--color-turquoise);">
+                <i class="fa-solid fa-calculator"></i>
+            </div>
+            <div>
+                <div class="card-stat-value">{{ payments_count_today }}</div>
+                <div class="card-stat-label">Versements du jour</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat shadow-sm">
+            <div class="card-stat-icon" style="background-color: var(--color-yellow);">
+                <i class="fa-solid fa-cash-register"></i>
+            </div>
+            <div>
+                <div class="card-stat-value">{{ payments_amount_today }} CFA</div>
+                <div class="card-stat-label">Encaissé aujourd'hui</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card-stat shadow-sm">
+            <div class="card-stat-icon" style="background-color: var(--color-accent);">
+                <i class="fa-solid fa-receipt"></i>
+            </div>
+            <div>
+                <div class="card-stat-value">{{ total_receipts_emitted }}</div>
+                <div class="card-stat-label">Total Reçus Émis</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Quick Search & Action Column -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-search text-primary me-2"></i>Rechercher un élève pour encaissement</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small">
+                    Saisissez le nom, le prénom ou le matricule de l'élève pour accéder directement à la fiche d'inscription et enregistrer son règlement.
+                </p>
+
+                <a href="{{ url_for('payments_new') }}" class="btn btn-corail w-100 py-3 fw-bold rounded-3">
+                    <i class="fa-solid fa-cash-register me-2 fs-5"></i> OUVRIR LE FORMULAIRE DE PAIEMENT RAPIDE
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Quick actions -->
+    <div class="col-lg-5 mb-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-star text-warning me-2"></i>Actions autorisées</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('payments_new') }}" class="btn btn-light text-start py-2.5 px-3 border rounded-3"><i class="fa-solid fa-plus-circle text-success me-2"></i>Saisir un versement</a>
+                    <a href="{{ url_for('comptable_students') }}" class="btn btn-light text-start py-2.5 px-3 border rounded-3"><i class="fa-solid fa-user-graduate text-primary me-2"></i>Consulter l'état d'un élève</a>
+                    <a href="{{ url_for('payments_history') }}" class="btn btn-light text-start py-2.5 px-3 border rounded-3"><i class="fa-solid fa-receipt text-warning me-2"></i>Réimprimer un Reçu de caisse</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

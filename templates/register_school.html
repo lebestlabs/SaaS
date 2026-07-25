@@ -1,0 +1,59 @@
+{% extends "layout.html" %}
+
+{% block title %}Activer une École{% endblock %}
+{% block page_title %}Activation de l'établissement{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(80vh - 70px);">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-success-subtle text-success rounded-circle p-3 mb-3" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-school-flag fs-2"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">Activer mon école</h2>
+                    <p class="text-muted small">Utilisez le code à 4 chiffres fourni par le Super Admin pour configurer votre compte administrateur d'établissement.</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('register_school') }}">
+                    <div class="mb-3">
+                        <label for="code_acces" class="form-label small fw-semibold">Code d'accès à 4 chiffres</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fa-solid fa-key text-secondary"></i></span>
+                            <input type="text" class="form-control bg-light text-center fw-bold fs-4" id="code_acces" name="code_acces" placeholder="0000" maxlength="4" required autocomplete="off" autofocus>
+                        </div>
+                    </div>
+
+                    <div class="border-top my-4 pt-3">
+                        <h6 class="fw-bold text-secondary mb-3">Création du Compte Administrateur</h6>
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label small">Nom d'utilisateur administrateur</label>
+                            <input type="text" class="form-control" id="username" name="username" placeholder="ex: admin_ecole" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="email" class="form-label small">Adresse email professionnelle</label>
+                            <input type="email" class="form-control" id="email" name="email" placeholder="admin@monetablissement.edu" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label small">Mot de passe</label>
+                            <input type="password" class="form-control" id="password" name="password" placeholder="Min. 6 caractères" minlength="6" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-corail w-100 py-2.5">Activer & Créer mon espace</button>
+
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('login') }}" class="small text-decoration-none text-muted">
+                            <i class="fa-solid fa-arrow-left me-1"></i> Retour à la connexion
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

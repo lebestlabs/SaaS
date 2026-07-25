@@ -1,0 +1,70 @@
+{% extends "layout.html" %}
+
+{% block title %}Connexion{% endblock %}
+{% block page_title %}Authentification{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(80vh - 70px);">
+    <div class="col-md-5">
+        <div class="card shadow-lg border-0 rounded-4">
+            <div class="card-body p-5">
+                <div class="text-center mb-4">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle p-3 mb-3" style="width: 70px; height: 70px;">
+                        <i class="fa-solid fa-graduation-cap fs-2"></i>
+                    </div>
+                    <h2 class="fw-bold text-dark">ScolarZen</h2>
+                    <p class="text-muted small">Connectez-vous à votre espace de gestion</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('login') }}">
+                    {% if step == '2fa' %}
+                        <!-- STEP 2: 2FA Verification -->
+                        <input type="hidden" name="user_id" value="{{ user_id }}">
+                        <input type="hidden" name="step" value="2fa">
+
+                        <div class="mb-4 text-center">
+                            <span class="badge bg-warning text-dark mb-2">Double Authentification active</span>
+                            <p class="text-muted small">Saisissez le code de validation à 6 chiffres généré par votre application d'authentification (Google Authenticator).</p>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="otp_token" class="form-label small fw-semibold">Code de validation (OTP)</label>
+                            <input type="text" class="form-control form-control-lg text-center" id="otp_token" name="otp_token" placeholder="000000" maxlength="6" required autocomplete="off" autofocus>
+                        </div>
+
+                        <button type="submit" class="btn btn-corail w-100 py-2.5">Vérifier le code</button>
+                    {% else %}
+                        <!-- STEP 1: Basic Credentials -->
+                        <input type="hidden" name="step" value="credentials">
+
+                        <div class="mb-3">
+                            <label for="username" class="form-label small fw-semibold">Nom d'utilisateur</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-user text-secondary"></i></span>
+                                <input type="text" class="form-control bg-light border-start-0" id="username" name="username" placeholder="Entrez votre nom d'utilisateur" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="password" class="form-label small fw-semibold">Mot de passe</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-lock text-secondary"></i></span>
+                                <input type="password" class="form-control bg-light border-start-0" id="password" name="password" placeholder="••••••••" required>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-corail w-100 py-2.5 mb-3">Se connecter</button>
+
+                        <div class="text-center mt-3 border-top pt-3">
+                            <p class="small text-muted mb-1">Nouvelle école ?</p>
+                            <a href="{{ url_for('register_school') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-plus-circle me-1"></i> Activer mon école avec mon code à 4 chiffres
+                            </a>
+                        </div>
+                    {% endif %}
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

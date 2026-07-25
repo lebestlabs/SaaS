@@ -3,159 +3,564 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}FactuZen{% endblock %} - Facturation & Reçus</title>
-    <!-- Bootstrap 5 CSS (Sleek and modern dark/light hybrid theme) -->
+    <title>{% block title %}ScolarZen{% endblock %} - Gestion des Paiements de Scolarité</title>
+    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- FontAwesome icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
-    <!-- Google Fonts -->
+    <!-- Google Fonts Poppins -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --color-accent: #E8677C;         /* Rose Saumon / Corail */
+            --color-sidebar-bg: #1C2635;     /* Bleu marine très foncé */
+            --color-item-active: #12181F;    /* Fond anthracite item actif */
+            --color-text-inactive: #AEB4BD;  /* Texte gris clair inactif */
+            --color-turquoise: #3AAFA9;      /* Badge icône Élèves */
+            --color-yellow: #F0C24B;         /* Badge icône Classes */
+            --color-blue: #4FB8E8;           /* Badge icône Calendrier */
+            --color-bg-light: #F4F6F8;       /* Fond général gris très clair */
+            --color-border: #E7E9EC;         /* Bordures */
+            --color-primary: #1C2635;
+        }
+
         body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #f8f9fa;
-            color: #212529;
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--color-bg-light);
+            color: #2B2F38;
+            min-height: 100vh;
+            display: flex;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        /* Sidebar styling */
+        .sidebar {
+            width: 260px;
+            background-color: var(--color-sidebar-bg);
+            color: #ffffff;
             min-height: 100vh;
             display: flex;
             flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: all 0.3s ease;
         }
-        .navbar {
-            background: #1e293b;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+
+        .sidebar-brand-container {
+            background-color: var(--color-accent);
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
-        .navbar-brand {
-            font-weight: 700;
-            color: #f8fafc !important;
-            letter-spacing: -0.5px;
-        }
-        .nav-link {
-            color: #cbd5e1 !important;
-            font-weight: 500;
-            transition: color 0.2s ease;
-        }
-        .nav-link:hover, .nav-link.active {
-            color: #f8fafc !important;
-        }
-        .card {
-            border: none;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
-            background-color: #ffffff;
-            margin-bottom: 1.5rem;
-        }
-        .card-header {
-            background-color: #ffffff;
-            border-bottom: 1px solid #f1f5f9;
+
+        .sidebar-brand {
+            font-size: 1.2rem;
             font-weight: 600;
-            color: #0f172a;
-            padding: 1.25rem 1.5rem;
-            border-top-left-radius: 12px !important;
-            border-top-right-radius: 12px !important;
+            color: #ffffff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
         }
-        .btn-primary {
-            background-color: #4f46e5;
-            border-color: #4f46e5;
+
+        .sidebar-brand i {
+            margin-right: 0.5rem;
+        }
+
+        .sidebar-menu {
+            flex-grow: 1;
+            padding: 1rem 0;
+            overflow-y: auto;
+        }
+
+        .sidebar-item {
+            display: block;
+            padding: 0.75rem 1.5rem;
+            color: var(--color-text-inactive);
+            text-decoration: none;
+            font-size: 0.85rem;
             font-weight: 500;
-            border-radius: 8px;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+        }
+
+        .sidebar-item.active {
+            background-color: var(--color-item-active);
+            color: var(--color-accent) !important;
+            border-left-color: var(--color-accent);
+        }
+
+        .sidebar-submenu {
+            padding-left: 1.5rem;
+            background-color: rgba(0, 0, 0, 0.15);
+        }
+
+        .sidebar-subitem {
+            display: block;
+            padding: 0.5rem 1.5rem;
+            color: var(--color-text-inactive);
+            text-decoration: none;
+            font-size: 0.8rem;
+            transition: all 0.2s ease;
+        }
+
+        .sidebar-subitem:hover, .sidebar-subitem.active {
+            color: #ffffff;
+            text-decoration: none;
+        }
+
+        /* Main layout structure */
+        .main-wrapper {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Topbar styling */
+        .topbar {
+            background-color: #ffffff;
+            border-bottom: 1px solid var(--color-border);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 90;
+        }
+
+        .topbar-title {
+            font-weight: 600;
+            font-size: 1.15rem;
+            color: var(--color-primary);
+            margin: 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .school-badge {
+            background-color: #f1f5f9;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--color-primary);
+        }
+
+        /* Custom Cards */
+        .card-stat {
+            background: #ffffff;
+            border: none;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: #ffffff;
+        }
+
+        .card-stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.2;
+        }
+
+        .card-stat-label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #8A909C;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Buttons & Badges */
+        .btn-corail {
+            background-color: var(--color-accent);
+            color: #ffffff;
+            border: none;
+            font-weight: 500;
+            border-radius: 10px;
             padding: 0.5rem 1.25rem;
             transition: all 0.2s ease;
         }
-        .btn-primary:hover {
-            background-color: #4338ca;
-            border-color: #4338ca;
+
+        .btn-corail:hover {
+            background-color: #d1566a;
+            color: #ffffff;
         }
-        .btn-secondary {
-            border-radius: 8px;
+
+        .btn-blue-outline {
+            background-color: transparent;
+            color: #3B82C4;
+            border: 1.5px solid #3B82C4;
+            font-weight: 500;
+            border-radius: 10px;
             padding: 0.5rem 1.25rem;
+            transition: all 0.2s ease;
         }
-        .table {
+
+        .btn-blue-outline:hover {
+            background-color: #3B82C4;
+            color: #ffffff;
+        }
+
+        .badge-pill-custom {
+            border-radius: 12px;
+            padding: 0.25rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+
+        /* Content Container */
+        .content-container {
+            padding: 2rem;
+            flex-grow: 1;
+        }
+
+        /* Table styles */
+        .custom-table-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
+            border: none;
+            overflow: hidden;
+        }
+
+        .table-custom thead {
+            background-color: #F8F9FA;
+        }
+
+        .table-custom th {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #8A909C;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--color-border);
+            padding: 1rem 1.5rem;
+        }
+
+        .table-custom td {
+            font-size: 0.85rem;
+            color: #2B2F38;
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--color-border);
             vertical-align: middle;
         }
-        .badge-brouillon {
-            background-color: #e2e8f0;
-            color: #475569;
+
+        .table-custom tr:last-child td {
+            border-bottom: none;
         }
-        .badge-envoyee {
-            background-color: #dbeafe;
-            color: #1d4ed8;
+
+        /* Cadenas feature locking */
+        .feature-locked {
+            position: relative;
+            opacity: 0.6;
+            cursor: not-allowed;
         }
-        .badge-payee {
-            background-color: #dcfce7;
-            color: #15803d;
+
+        .feature-locked::after {
+            content: "\f023";
+            font-family: "Font Awesome 5 Free";
+            font-weight: 900;
+            position: absolute;
+            top: 50%;
+            right: 1.5rem;
+            transform: translateY(-50%);
+            color: var(--color-accent);
         }
+
+        /* Styling for accordion collapse */
+        .nav-accordion-btn {
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .nav-accordion-btn i.chevron {
+            transition: transform 0.2s ease;
+        }
+
+        .nav-accordion-btn[aria-expanded="true"] i.chevron {
+            transform: rotate(90deg);
+        }
+
         footer {
+            background-color: var(--color-sidebar-bg);
+            color: var(--color-text-inactive);
+            padding: 1rem 2rem;
+            font-size: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
             margin-top: auto;
-            background-color: #1e293b;
-            color: #94a3b8;
-            padding: 1.5rem 0;
-            font-size: 0.875rem;
         }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 <body>
 
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark py-3">
-        <div class="container">
-            <a class="navbar-brand" href="{{ url_for('index') }}">
-                <i class="fa-solid fa-file-invoice-dollar me-2 text-warning"></i>FactuZen
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-brand-container">
+            <a href="/" class="sidebar-brand">
+                <i class="fa-solid fa-graduation-cap"></i> ScolarZen
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'index' or 'facture' in request.endpoint %}active{% endif %}" href="{{ url_for('index') }}">
-                            <i class="fa-solid fa-file-invoice me-1"></i> Factures & Reçus
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'client' in request.endpoint %}active{% endif %}" href="{{ url_for('clients') }}">
-                            <i class="fa-solid fa-users me-1"></i> Clients
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if 'article' in request.endpoint %}active{% endif %}" href="{{ url_for('articles') }}">
-                            <i class="fa-solid fa-box me-1"></i> Articles / Services
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {% if request.endpoint == 'config' %}active{% endif %}" href="{{ url_for('config') }}">
-                            <i class="fa-solid fa-gears me-1"></i> Mon Entreprise
-                        </a>
-                    </li>
-                </ul>
+            <span class="badge bg-white text-dark py-1 px-2" style="font-size: 0.65rem;">SaaS</span>
+        </div>
+
+        <div class="sidebar-menu">
+            {% if session.get('role') == 'SUPER_ADMIN' %}
+                <!-- SUPER ADMIN MENU -->
+                <a href="{{ url_for('super_admin_dashboard') }}" class="sidebar-item {% if request.endpoint == 'super_admin_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge me-2"></i> Tableau de bord
+                </a>
+                <a href="{{ url_for('super_admin_schools') }}" class="sidebar-item {% if 'school' in request.endpoint %}active{% endif %}">
+                    <i class="fa-solid fa-school me-2"></i> Écoles
+                </a>
+                <a href="{{ url_for('super_admin_plans') }}" class="sidebar-item {% if 'plan' in request.endpoint %}active{% endif %}">
+                    <i class="fa-solid fa-gem me-2"></i> Abonnements & Plans
+                </a>
+                <a href="{{ url_for('super_admin_audit') }}" class="sidebar-item {% if 'audit' in request.endpoint %}active{% endif %}">
+                    <i class="fa-solid fa-shield-halved me-2"></i> Journal d'audit global
+                </a>
+
+            {% elif session.get('role') == 'ADMIN_ECOLE' %}
+                <!-- ADMIN ECOLE MENU -->
+                <a href="{{ url_for('school_dashboard') }}" class="sidebar-item {% if request.endpoint == 'school_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-house me-2"></i> Tableau de bord
+                </a>
+
+                <!-- École accordéon -->
+                <div class="sidebar-group">
+                    <button class="sidebar-item nav-accordion-btn text-start" type="button" data-bs-toggle="collapse" data-bs-target="#menuSchool" aria-expanded="true">
+                        <span><i class="fa-solid fa-school me-2"></i> École</span>
+                        <i class="fa-solid fa-chevron-right chevron font-monospace" style="font-size: 0.65rem;"></i>
+                    </button>
+                    <div class="collapse show" id="menuSchool">
+                        <div class="sidebar-submenu">
+                            <a href="{{ url_for('school_config_route') }}" class="sidebar-subitem {% if request.endpoint == 'school_config_route' %}active{% endif %}">Infos Générales</a>
+                            <a href="{{ url_for('school_years') }}" class="sidebar-subitem {% if request.endpoint == 'school_years' %}active{% endif %}">Années Scolaires</a>
+                            <a href="{{ url_for('school_subscription_route') }}" class="sidebar-subitem {% if request.endpoint == 'school_subscription_route' %}active{% endif %}">Mon Abonnement</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Niveaux & Classes -->
+                <div class="sidebar-group">
+                    <button class="sidebar-item nav-accordion-btn text-start" type="button" data-bs-toggle="collapse" data-bs-target="#menuClasses" aria-expanded="true">
+                        <span><i class="fa-solid fa-sitemap me-2"></i> Classes & Niveaux</span>
+                        <i class="fa-solid fa-chevron-right chevron" style="font-size: 0.65rem;"></i>
+                    </button>
+                    <div class="collapse show" id="menuClasses">
+                        <div class="sidebar-submenu">
+                            <a href="{{ url_for('classes_list') }}" class="sidebar-subitem {% if request.endpoint == 'classes_list' %}active{% endif %}">Gérer les Classes</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Élèves -->
+                <div class="sidebar-group">
+                    <button class="sidebar-item nav-accordion-btn text-start" type="button" data-bs-toggle="collapse" data-bs-target="#menuStudents" aria-expanded="true">
+                        <span><i class="fa-solid fa-user-graduate me-2"></i> Élèves</span>
+                        <i class="fa-solid fa-chevron-right chevron" style="font-size: 0.65rem;"></i>
+                    </button>
+                    <div class="collapse show" id="menuStudents">
+                        <div class="sidebar-submenu">
+                            <a href="{{ url_for('students_list') }}" class="sidebar-subitem {% if request.endpoint == 'students_list' %}active{% endif %}">Liste des élèves</a>
+                            <a href="{{ url_for('students_import_route') }}" class="sidebar-subitem {% if request.endpoint == 'students_import_route' %}active{% endif %} {% if not session.get('has_excel_import') %}feature-locked text-muted{% endif %}">Importer Excel</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Frais -->
+                <div class="sidebar-group">
+                    <button class="sidebar-item nav-accordion-btn text-start" type="button" data-bs-toggle="collapse" data-bs-target="#menuFees" aria-expanded="true">
+                        <span><i class="fa-solid fa-coins me-2"></i> Frais Scolaires</span>
+                        <i class="fa-solid fa-chevron-right chevron" style="font-size: 0.65rem;"></i>
+                    </button>
+                    <div class="collapse show" id="menuFees">
+                        <div class="sidebar-submenu">
+                            <a href="{{ url_for('school_fees_configs') }}" class="sidebar-subitem {% if request.endpoint == 'school_fees_configs' %}active{% endif %}">Barèmes de frais</a>
+                            <a href="{{ url_for('school_fees_options') }}" class="sidebar-subitem {% if request.endpoint == 'school_fees_options' %}active{% endif %}">Frais Optionnels</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Paiements & Recouvrement -->
+                <div class="sidebar-group">
+                    <button class="sidebar-item nav-accordion-btn text-start" type="button" data-bs-toggle="collapse" data-bs-target="#menuPayments" aria-expanded="true">
+                        <span><i class="fa-solid fa-receipt me-2"></i> Paiements</span>
+                        <i class="fa-solid fa-chevron-right chevron" style="font-size: 0.65rem;"></i>
+                    </button>
+                    <div class="collapse show" id="menuPayments">
+                        <div class="sidebar-submenu">
+                            <a href="{{ url_for('payments_new') }}" class="sidebar-subitem {% if request.endpoint == 'payments_new' %}active{% endif %}">Nouveau Paiement</a>
+                            <a href="{{ url_for('payments_history') }}" class="sidebar-subitem {% if request.endpoint == 'payments_history' %}active{% endif %}">Historique & Reçus</a>
+                            <a href="{{ url_for('payments_recovery') }}" class="sidebar-subitem {% if request.endpoint == 'payments_recovery' %}active{% endif %}">Recouvrement</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Utilisateurs -->
+                <a href="{{ url_for('school_users') }}" class="sidebar-item {% if request.endpoint == 'school_users' %}active{% endif %}">
+                    <i class="fa-solid fa-users-gear me-2"></i> Comptables & Droits
+                </a>
+
+                <!-- Notifications -->
+                <a href="{{ url_for('school_notifications') }}" class="sidebar-item {% if request.endpoint == 'school_notifications' %}active{% endif %} {% if not session.get('has_sms_notifications') %}feature-locked text-muted{% endif %}">
+                    <i class="fa-solid fa-bell me-2"></i> Relances & SMS
+                </a>
+
+                <!-- Sécurité & Audit -->
+                <a href="{{ url_for('school_audit_logs') }}" class="sidebar-item {% if request.endpoint == 'school_audit_logs' %}active{% endif %}">
+                    <i class="fa-solid fa-clock-rotate-left me-2"></i> Journal d'audit
+                </a>
+
+            {% elif session.get('role') == 'COMPTABLE' %}
+                <!-- COMPTABLE MENU -->
+                <a href="{{ url_for('comptable_dashboard') }}" class="sidebar-item {% if request.endpoint == 'comptable_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-wallet me-2"></i> Tableau de bord
+                </a>
+                <a href="{{ url_for('payments_new') }}" class="sidebar-item {% if request.endpoint == 'payments_new' %}active{% endif %}">
+                    <i class="fa-solid fa-plus-circle me-2"></i> Nouveau Paiement
+                </a>
+                <a href="{{ url_for('comptable_students') }}" class="sidebar-item {% if request.endpoint == 'comptable_students' %}active{% endif %}">
+                    <i class="fa-solid fa-user-graduate me-2"></i> Recherche Élèves
+                </a>
+                <a href="{{ url_for('payments_history') }}" class="sidebar-item {% if request.endpoint == 'payments_history' %}active{% endif %}">
+                    <i class="fa-solid fa-history me-2"></i> Historique Paiements
+                </a>
+
+            {% elif session.get('role') == 'PARENT' %}
+                <!-- PARENT MENU -->
+                <a href="{{ url_for('parent_dashboard') }}" class="sidebar-item {% if request.endpoint == 'parent_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-home me-2"></i> Accueil Parent
+                </a>
+                <a href="{{ url_for('parent_payments') }}" class="sidebar-item {% if request.endpoint == 'parent_payments' %}active{% endif %}">
+                    <i class="fa-solid fa-receipt me-2"></i> Historique & Reçus
+                </a>
+            {% else %}
+                <a href="{{ url_for('login') }}" class="sidebar-item">
+                    <i class="fa-solid fa-right-to-bracket me-2"></i> Se Connecter
+                </a>
+                <a href="{{ url_for('register_school') }}" class="sidebar-item">
+                    <i class="fa-solid fa-plus-circle me-2"></i> Activer une École
+                </a>
+            {% endif %}
+
+            <!-- Epinglés en bas de sidebar -->
+            <div class="mt-auto pt-4 border-top border-secondary">
+                {% if session.get('user_id') %}
+                    <a href="{{ url_for('profile') }}" class="sidebar-item {% if request.endpoint == 'profile' %}active{% endif %}">
+                        <i class="fa-solid fa-user me-2"></i> Mon Profil
+                    </a>
+                    <a href="{{ url_for('logout') }}" class="sidebar-item text-danger">
+                        <i class="fa-solid fa-right-from-bracket me-2"></i> Déconnexion
+                    </a>
+                {% endif %}
             </div>
         </div>
-    </nav>
-
-    <!-- Main Content -->
-    <div class="container my-5">
-        <!-- Flash messages -->
-        {% with messages = get_flashed_messages(with_categories=true) %}
-            {% if messages %}
-                {% for category, message in messages %}
-                    <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm border-0" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                {% endfor %}
-            {% endif %}
-        {% endwith %}
-
-        {% block content %}{% endblock %}
     </div>
 
-    <!-- Footer -->
-    <footer class="text-center">
-        <div class="container">
-            <p class="mb-0">© 2025 FactuZen - Application de Création de Reçus et Factures en Python.</p>
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div>
+                <h1 class="topbar-title">
+                    {% block page_title %}ScolarZen{% endblock %}
+                </h1>
+            </div>
+            <div class="topbar-actions">
+                {% if session.get('school_name') %}
+                    <span class="school-badge">
+                        <i class="fa-solid fa-school-flag text-warning me-1"></i>
+                        {{ session.get('school_name') }}
+                    </span>
+                    {% if session.get('plan_name') %}
+                        <span class="badge bg-corail text-white rounded-pill p-2" style="font-size: 0.7rem; background-color: var(--color-accent) !important;">
+                            Plan: {{ session.get('plan_name') }}
+                        </span>
+                    {% endif %}
+                {% endif %}
+
+                {% if session.get('username') %}
+                    <div class="dropdown">
+                        <button class="btn btn-light dropdown-toggle d-flex align-items-center gap-2 py-1 px-3" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="fa-solid fa-user-circle fs-5 text-secondary"></i>
+                            <span class="font-semibold">{{ session.get('username') }}</span>
+                            <span class="badge bg-secondary" style="font-size: 0.65rem;">{{ session.get('role') }}</span>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0" aria-labelledby="userMenuBtn">
+                            <li><a class="dropdown-item" href="{{ url_for('profile') }}"><i class="fa-solid fa-user me-2"></i> Profil</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger" href="{{ url_for('logout') }}"><i class="fa-solid fa-right-from-bracket me-2"></i> Déconnexion</a></li>
+                        </ul>
+                    </div>
+                {% endif %}
+            </div>
         </div>
-    </footer>
+
+        <!-- Content Container -->
+        <div class="content-container">
+            <!-- Flash messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category if category != 'error' else 'danger' }} alert-dismissible fade show shadow-sm border-0 mb-4" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container-fluid">
+                <p class="mb-0">© 2026 ScolarZen - Logiciel SaaS Multi-plateforme de Gestion et de Suivi des Paiements de Scolarité.</p>
+            </div>
+        </footer>
+    </div>
 
     <!-- Bootstrap Bundle with Popper -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
