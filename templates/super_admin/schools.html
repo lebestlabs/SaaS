@@ -22,6 +22,10 @@
                         <input type="text" class="form-control" id="code_etablissement" name="code_etablissement" placeholder="ex: GS-ABJ-01">
                     </div>
                     <div class="mb-3">
+                        <label for="ville" class="form-label small fw-semibold">Ville</label>
+                        <input type="text" class="form-control" id="ville" name="ville" placeholder="ex: Abidjan, Yamoussoukro" value="Abidjan" required>
+                    </div>
+                    <div class="mb-3">
                         <label for="drena_zone" class="form-label small fw-semibold">DRENA / Zone</label>
                         <input type="text" class="form-control" id="drena_zone" name="drena_zone" placeholder="ex: DRENA Abidjan 1">
                     </div>
@@ -56,6 +60,7 @@
                         <thead>
                             <tr>
                                 <th>Établissement</th>
+                                <th>Ville</th>
                                 <th>Code Accès</th>
                                 <th>DRENA</th>
                                 <th>Abonnement Actuel</th>
@@ -69,6 +74,9 @@
                                 <td>
                                     <div class="fw-bold text-dark">{{ school.nom }}</div>
                                     <div class="text-muted small">Code: {{ school.code_etablissement or '-' }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary">{{ school.ville or 'Abidjan' }}</span>
                                 </td>
                                 <td>
                                     <span class="badge bg-light text-dark font-monospace fs-6 px-3 border">{{ school.code_acces }}</span>

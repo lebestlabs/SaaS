@@ -163,6 +163,7 @@ class School(db.Model):
     status = db.Column(db.String(20), default='ACTIVE') # ACTIVE or INACTIVE
     creation_date = db.Column(db.Date, default=date.today)
     address = db.Column(db.Text, nullable=True)
+    ville = db.Column(db.String(100), default='Abidjan')
 
     # Relationships
     subscriptions = db.relationship('SchoolSubscription', backref='school', cascade="all, delete-orphan", lazy=True)

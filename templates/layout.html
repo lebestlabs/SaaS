@@ -467,6 +467,48 @@
                     <i class="fa-solid fa-history me-2"></i> Historique Paiements
                 </a>
 
+            {% elif session.get('role') == 'CAISSIER' %}
+                <!-- CAISSIER MENU -->
+                <a href="{{ url_for('caissier_dashboard') }}" class="sidebar-item {% if request.endpoint == 'caissier_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-wallet me-2"></i> Tableau de bord
+                </a>
+                <a href="{{ url_for('payments_new') }}" class="sidebar-item {% if request.endpoint == 'payments_new' %}active{% endif %}">
+                    <i class="fa-solid fa-plus-circle me-2"></i> Nouveau Paiement
+                </a>
+                <a href="{{ url_for('comptable_students') }}" class="sidebar-item {% if request.endpoint == 'comptable_students' %}active{% endif %}">
+                    <i class="fa-solid fa-user-graduate me-2"></i> Recherche Élèves
+                </a>
+                <a href="{{ url_for('payments_history') }}" class="sidebar-item {% if request.endpoint == 'payments_history' %}active{% endif %}">
+                    <i class="fa-solid fa-history me-2"></i> Mon Historique
+                </a>
+
+            {% elif session.get('role') == 'ECONOME' %}
+                <!-- ECONOME MENU -->
+                <a href="{{ url_for('econome_dashboard') }}" class="sidebar-item {% if request.endpoint == 'econome_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-wallet me-2"></i> Tableau de bord
+                </a>
+                <a href="{{ url_for('school_fees_options') }}" class="sidebar-item {% if request.endpoint == 'school_fees_options' %}active{% endif %}">
+                    <i class="fa-solid fa-list-ul me-2"></i> Frais Optionnels
+                </a>
+                <a href="{{ url_for('students_list') }}" class="sidebar-item {% if request.endpoint == 'students_list' %}active{% endif %}">
+                    <i class="fa-solid fa-user-graduate me-2"></i> Liste des élèves
+                </a>
+                <a href="{{ url_for('school_fees_configs') }}" class="sidebar-item {% if request.endpoint == 'school_fees_configs' %}active{% endif %}">
+                    <i class="fa-solid fa-coins me-2"></i> Barèmes de frais
+                </a>
+
+            {% elif session.get('role') == 'SECRETAIRE' %}
+                <!-- SECRETAIRE MENU -->
+                <a href="{{ url_for('secretaire_dashboard') }}" class="sidebar-item {% if request.endpoint == 'secretaire_dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-folder-open me-2"></i> Tableau de bord
+                </a>
+                <a href="{{ url_for('students_list') }}" class="sidebar-item {% if request.endpoint == 'students_list' %}active{% endif %}">
+                    <i class="fa-solid fa-user-graduate me-2"></i> Liste des élèves
+                </a>
+                <a href="{{ url_for('students_import_route') }}" class="sidebar-item {% if request.endpoint == 'students_import_route' %}active{% endif %}">
+                    <i class="fa-solid fa-file-excel me-2"></i> Importer Excel
+                </a>
+
             {% elif session.get('role') == 'PARENT' %}
                 <!-- PARENT MENU -->
                 <a href="{{ url_for('parent_dashboard') }}" class="sidebar-item {% if request.endpoint == 'parent_dashboard' %}active{% endif %}">
