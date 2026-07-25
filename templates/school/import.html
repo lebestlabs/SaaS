@@ -1,0 +1,88 @@
+{% extends "layout.html" %}
+
+{% block title %}Importation Excel des Élèves{% endblock %}
+{% block page_title %}Assistant d'Importation Excel (.xlsx){% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Import Card Form -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-file-excel text-success me-2"></i>Téléverser le fichier</h5>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small">
+                    Sélectionnez votre fichier Excel (`.xlsx`) structuré selon le modèle d'import officiel de l'établissement. L'outil validera les données ligne par ligne (matricule unique, présence d'au moins un contact tuteur valide, etc.) avant intégration.
+                </p>
+
+                <form method="POST" action="{{ url_for('students_import_route') }}" enctype="multipart/form-data">
+                    <div class="mb-4">
+                        <label for="excel_file" class="form-label small fw-semibold">Fichier .xlsx d'élèves</label>
+                        <input type="file" class="form-control" id="excel_file" name="excel_file" accept=".xlsx" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2.5">
+                        <i class="fa-solid fa-upload me-1"></i> Analyser & Importer
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-circle-info text-info me-1"></i>Format requis des colonnes</h6>
+                <div class="small text-muted" style="font-size: 0.75rem;">
+                    Le fichier doit contenir les colonnes suivantes :
+                    <ul class="ps-3 mt-1">
+                        <li><strong>Matricule</strong> (ex: 20260728A)</li>
+                        <li><strong>Nom</strong></li>
+                        <li><strong>Prénoms</strong></li>
+                        <li><strong>Sexe</strong> (Masculin / Féminin)</li>
+                        <li><strong>Statut</strong> (Affecté / Non affecté)</li>
+                        <li><strong>Niveau</strong> (ex: 6ème, 3ème, Terminale D...)</li>
+                        <li><strong>Date de naissance</strong> (jj/mm/aaaa)</li>
+                        <li><strong>Lieu de naissance</strong></li>
+                        <li><strong>Nom du père</strong> &amp; <strong>Contact du père</strong></li>
+                        <li><strong>Nom de la mère</strong> &amp; <strong>Contact de la mère</strong></li>
+                        <li><strong>Nom du tuteur</strong> &amp; <strong>Contact du tuteur</strong></li>
+                    </ul>
+                    <span class="text-danger fw-bold">Règle d'or :</span> Au moins un parent ou tuteur légal doit avoir un contact valide au format +225 pour chaque ligne.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Import Results or Logs -->
+    <div class="col-lg-7 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-clipboard-list text-primary me-2"></i>Rapports récents de l'assistant d'import</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if import_errors %}
+                    <div class="alert alert-danger">
+                        <h6 class="fw-bold"><i class="fa-solid fa-triangle-exclamation me-1"></i>Des erreurs ont bloqué l'importation de certaines lignes :</h6>
+                        <ul class="small mb-0 mt-2">
+                            {% for error in import_errors %}
+                                <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% elif import_success_count is not none %}
+                    <div class="alert alert-success d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-circle-check fs-4"></i>
+                        <div>
+                            <span class="fw-bold">Importation réussie !</span> {{ import_success_count }} élève(s) ont été importés ou mis à jour avec succès dans l'année en cours.
+                        </div>
+                    </div>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-file-invoice fs-1 mb-3 text-secondary"></i>
+                        <p class="mb-0">Aucune analyse d'importation en cours.</p>
+                        <p class="small text-muted mt-1">Sélectionnez un fichier .xlsx à gauche pour commencer.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

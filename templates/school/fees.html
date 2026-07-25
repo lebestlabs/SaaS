@@ -1,0 +1,117 @@
+{% extends "layout.html" %}
+
+{% block title %}Barèmes de Frais{% endblock %}
+{% block page_title %}Barèmes des Frais Académiques{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form to configure fees -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-gears text-success me-2"></i>Paramétrer un barème</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('school_fees_configs_save') }}">
+                    <div class="mb-3">
+                        <label for="level_id" class="form-label small fw-semibold">Rattacher au Niveau d'Étude</label>
+                        <select class="form-select" id="level_id" name="level_id" required>
+                            <option value="">Sélectionner un niveau...</option>
+                            {% for level in levels %}
+                            <option value="{{ level.id }}">{{ level.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="frais_inscription" class="form-label small fw-semibold">Frais d'Inscription (CFA)</label>
+                            <input type="number" class="form-control" id="frais_inscription" name="frais_inscription" value="0" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="frais_annexe" class="form-label small fw-semibold">Frais Annexes (CFA)</label>
+                            <input type="number" class="form-control" id="frais_annexe" name="frais_annexe" value="0" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="frais_scolarite" class="form-label small fw-semibold">Scolarité Annuelle (Non Affecté - CFA)</label>
+                        <input type="number" class="form-control" id="frais_scolarite" name="frais_scolarite" value="0" required>
+                        <div class="form-text small">Applicable uniquement aux élèves ayant le statut "Non affecté".</div>
+                    </div>
+
+                    <h6 class="fw-bold text-secondary border-top pt-3 mt-3 mb-3">Frais d'Examens (Si classe d'examen active)</h6>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="frais_exam_blanc_drena" class="form-label small">Examen Blanc DRENA (CFA)</label>
+                            <input type="number" class="form-control form-control-sm" id="frais_exam_blanc_drena" name="frais_exam_blanc_drena" value="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="frais_exam_blanc_ecole" class="form-label small">Examen Blanc École (CFA)</label>
+                            <input type="number" class="form-control form-control-sm" id="frais_exam_blanc_ecole" name="frais_exam_blanc_ecole" value="0">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="frais_exam_ecole_exam" class="form-label small">Frais École & Examen (CFA)</label>
+                            <input type="number" class="form-control form-control-sm" id="frais_exam_ecole_exam" name="frais_exam_ecole_exam" value="0">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Enregistrer la version du barème</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active configs list -->
+    <div class="col-lg-7 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-coins text-primary me-2"></i>Barèmes Actifs par Niveau</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Niveau</th>
+                                <th>Ins. + Annexes</th>
+                                <th>Scolarité (NA)</th>
+                                <th>Frais d'Examens</th>
+                                <th>Ver.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for config in configs %}
+                            <tr>
+                                <td class="fw-bold text-dark">
+                                    {{ config.level.name }}
+                                    {% if config.level.is_exam %}
+                                        <span class="badge bg-danger-subtle text-danger" style="font-size: 0.65rem;">Exam</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ config.frais_inscription + config.frais_annexe }} CFA</td>
+                                <td>{{ config.frais_scolarite }} CFA</td>
+                                <td>
+                                    {% if config.level.is_exam %}
+                                        {{ config.frais_exam_blanc_drena + config.frais_exam_blanc_ecole + config.frais_exam_ecole_exam }} CFA
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark">v{{ config.version }}</span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Aucun barème configuré pour l'année courante.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

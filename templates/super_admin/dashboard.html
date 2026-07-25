@@ -1,0 +1,111 @@
+{% extends "layout.html" %}
+
+{% block title %}Tableau de bord Super Admin{% endblock %}
+{% block page_title %}Console Super Admin{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-turquoise);">
+                <i class="fa-solid fa-school"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ schools_count }}</div>
+                <div class="card-stat-label">Écoles Actives</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-orange);">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ students_count }}</div>
+                <div class="card-stat-label">Élèves enregistrés</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-blue);">
+                <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ admins_count }}</div>
+                <div class="card-stat-label">Administrateurs</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-purple);">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">SaaS</div>
+                <div class="card-stat-label">Statut Global</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main content: list of recent actions and configuration -->
+    <div class="col-lg-8 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-list-check text-warning me-2"></i>Actions d'administration rapide</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="p-3 bg-light rounded-3 mb-4 border">
+                    <h6 class="fw-bold mb-2"><i class="fa-solid fa-hourglass-half text-danger me-1"></i>Simulation Temporelle (Passage du temps)</h6>
+                    <p class="text-muted small">
+                        Le système gère le cycle de vie automatique des abonnements (les écoles créées démarrent avec 45 jours d'essai gratuit, puis basculent automatiquement vers le plan Gratuit). Vous pouvez tester et simuler l'expiration en cliquant sur le bouton ci-dessous.
+                    </p>
+                    <form method="POST" action="{{ url_for('super_admin_simulate_time') }}">
+                        <button type="submit" class="btn btn-danger btn-sm">
+                            <i class="fa-solid fa-bolt me-1"></i> Déclencher la vérification quotidienne des expirations
+                        </button>
+                    </form>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <div class="p-3 border rounded shadow-sm bg-white">
+                            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-plus text-success me-1"></i>Ajouter un établissement</h6>
+                            <p class="text-muted small mb-3">Créez une nouvelle fiche école pour lui générer son code d'accès à 4 chiffres.</p>
+                            <a href="{{ url_for('super_admin_schools') }}" class="btn btn-outline-primary btn-sm w-100">Ajouter une école</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <div class="p-3 border rounded shadow-sm bg-white">
+                            <h6 class="fw-bold text-dark mb-1"><i class="fa-solid fa-gem text-warning me-1"></i>Abonnements & Plans</h6>
+                            <p class="text-muted small mb-3">Consultez et modifiez les plans tarifaires (Trial, Free, Standard, Premium).</p>
+                            <a href="{{ url_for('super_admin_plans') }}" class="btn btn-outline-primary btn-sm w-100">Gérer les Plans</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right column: quick actions 2x2 grid -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-gears text-primary me-2"></i>Actions rapides</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('super_admin_schools') }}" class="btn btn-light text-start py-2 px-3 border rounded-3"><i class="fa-solid fa-school text-primary me-2"></i>Liste des Écoles</a>
+                    <a href="{{ url_for('super_admin_plans') }}" class="btn btn-light text-start py-2 px-3 border rounded-3"><i class="fa-solid fa-gem text-warning me-2"></i>Changer Plan d'une École</a>
+                    <a href="{{ url_for('super_admin_audit') }}" class="btn btn-light text-start py-2 px-3 border rounded-3"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Journal d'audit global</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

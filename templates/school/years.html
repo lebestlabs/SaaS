@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}Années Scolaires{% endblock %}
+{% block page_title %}Gestion des Exercices & Années Scolaires{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form to create a school year -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-plus-circle text-success me-2"></i>Nouvelle année scolaire</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('school_years_create') }}">
+                    <div class="mb-3">
+                        <label for="label" class="form-label small fw-semibold">Libellé</label>
+                        <input type="text" class="form-control" id="label" name="label" placeholder="ex: 2025-2026" required>
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Ouvrir l'exercice scolaire</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- List of school years -->
+    <div class="col-lg-8 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-calendar-days text-primary me-2"></i>Années Scolaires</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Exercice Académique</th>
+                                <th>État de l'Exercice</th>
+                                <th>Actions rapides</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for year in years %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ year.label }}</td>
+                                <td>
+                                    {% if year.is_active %}
+                                        <span class="badge bg-success-subtle text-success py-1.5 px-3 rounded-pill">Actif / En cours</span>
+                                    {% elif year.is_closed %}
+                                        <span class="badge bg-danger-subtle text-danger py-1.5 px-3 rounded-pill">Clôturé</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary py-1.5 px-3 rounded-pill">Inactif</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-2">
+                                        {% if not year.is_active and not year.is_closed %}
+                                            <form method="POST" action="{{ url_for('school_years_activate', year_id=year.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-success">Définir comme active</button>
+                                            </form>
+                                        {% endif %}
+                                        {% if year.is_active %}
+                                            <form method="POST" action="{{ url_for('school_years_close', year_id=year.id) }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Êtes-vous sûr de vouloir CLÔTURER définitivement cette année scolaire ? Les modifications de tarifs et fiches seront figées.');">Clôturer l'exercice</button>
+                                            </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Aucune année scolaire créée.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

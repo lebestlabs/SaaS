@@ -1,0 +1,134 @@
+{% extends "layout.html" %}
+
+{% block title %}Tableau de Bord Admin École{% endblock %}
+{% block page_title %}Espace Administration Établissement{% endblock %}
+
+{% block content %}
+<!-- Quick Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-turquoise);">
+                <i class="fa-solid fa-user-graduate"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ total_students }}</div>
+                <div class="card-stat-label">Total Élèves</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-blue);">
+                <i class="fa-solid fa-percent"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ "%.1f" | format(recouvrement_rate) }}%</div>
+                <div class="card-stat-label">Taux Recouvrement</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-accent);">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ late_students_count }}</div>
+                <div class="card-stat-label">Élèves en retard</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card-stat">
+            <div class="card-stat-icon-container" style="background-color: var(--color-orange);">
+                <i class="fa-solid fa-sack-dollar"></i>
+            </div>
+            <div class="card-stat-body">
+                <div class="card-stat-value">{{ total_paid_year }} CFA</div>
+                <div class="card-stat-label">Total Encaissé</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Main stats card -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-line text-primary me-2"></i>Aperçu Financier - Année Académique: {{ active_year.label if active_year else 'Aucune active' }}</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row text-center mb-4">
+                    <div class="col-sm-4 border-end">
+                        <div class="text-muted small">Total Attendu</div>
+                        <h4 class="fw-bold mt-1 text-dark">{{ total_due_year }} CFA</h4>
+                    </div>
+                    <div class="col-sm-4 border-end">
+                        <div class="text-muted small">Total Reçu</div>
+                        <h4 class="fw-bold mt-1 text-success">{{ total_paid_year }} CFA</h4>
+                    </div>
+                    <div class="col-sm-4">
+                        <div class="text-muted small">Reste à Recouvrer</div>
+                        <h4 class="fw-bold mt-1 text-danger">{{ remaining_due_year }} CFA</h4>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold">Progression du Recouvrement</label>
+                    <div class="progress" style="height: 24px; border-radius: 12px;">
+                        <div class="progress-bar" role="progressbar" style="width: {{ recouvrement_rate }}%; background-color: var(--color-turquoise);" aria-valuenow="{{ recouvrement_rate }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ "%.1f" | format(recouvrement_rate) }}%
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3">
+                    <h6 class="fw-bold text-dark small"><i class="fa-solid fa-info-circle text-info me-1"></i>Guide d'action rapide</h6>
+                    <p class="text-muted small mb-0">
+                        Configurez vos frais, importez votre fichier Excel, puis commencez à enregistrer les versements des élèves depuis l'onglet paiement.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick action 2x2 grid -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-rocket text-danger me-2"></i>Raccourcis</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-6">
+                        <a href="{{ url_for('students_list') }}" class="btn btn-light w-100 p-3 text-center border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                            <i class="fa-solid fa-user-plus fs-3 text-success mb-2"></i>
+                            <span class="small fw-semibold text-dark">Ajouter Élève</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('payments_new') }}" class="btn btn-light w-100 p-3 text-center border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                            <i class="fa-solid fa-receipt fs-3 text-warning mb-2"></i>
+                            <span class="small fw-semibold text-dark">Payer</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('school_fees_configs') }}" class="btn btn-light w-100 p-3 text-center border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                            <i class="fa-solid fa-coins fs-3 text-primary mb-2"></i>
+                            <span class="small fw-semibold text-dark">Barèmes Frais</span>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{{ url_for('school_notifications') }}" class="btn btn-light w-100 p-3 text-center border rounded-3 h-100 d-flex flex-column align-items-center justify-content-center">
+                            <i class="fa-solid fa-paper-plane fs-3 text-danger mb-2"></i>
+                            <span class="small fw-semibold text-dark">Relances</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

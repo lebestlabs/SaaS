@@ -1,168 +1,33 @@
 {% extends "layout.html" %}
 
-{% block title %}Factures & Reçus{% endblock %}
+{% block title %}Accueil{% endblock %}
+{% block page_title %}zoePay - Gestion des Paiements de Scolarité{% endblock %}
 
 {% block content %}
-<div class="row mb-4">
-    <div class="col d-flex justify-content-between align-items-center">
-        <div>
-            <h2 class="h3 text-dark fw-bold mb-1">Factures & Reçus</h2>
-            <p class="text-muted mb-0">Créez, gérez et suivez vos factures et reçus.</p>
+<div class="row align-items-center justify-content-center" style="min-height: calc(75vh - 70px);">
+    <div class="col-md-8 text-center py-5">
+        <div class="d-inline-flex align-items-center justify-content-center bg-danger-subtle text-danger rounded-circle p-4 mb-4" style="width: 90px; height: 90px;">
+            <i class="fa-solid fa-graduation-cap fs-1"></i>
         </div>
-        <div>
-            <a href="{{ url_for('create_facture') }}" class="btn btn-primary">
-                <i class="fa-solid fa-plus me-2"></i>Nouvelle Facture / Reçu
-            </a>
-        </div>
-    </div>
-</div>
+        <h1 class="display-4 fw-bold text-dark mb-3">Bienvenue sur zoePay</h1>
+        <p class="lead text-secondary mb-4" style="font-size: 1.15rem;">
+            La solution SaaS de référence pour la gestion, la planification et le suivi rigoureux des paiements de scolarité de vos établissements scolaires secondaires.
+        </p>
 
-<!-- Filtres -->
-<div class="card mb-4">
-    <div class="card-body py-3">
-        <form action="{{ url_for('index') }}" method="GET" class="row g-3 align-items-center">
-            <div class="col-md-4">
-                <div class="input-group">
-                    <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-search text-muted"></i></span>
-                    <input type="text" class="form-control border-start-0" name="search" placeholder="Rechercher par numéro ou client..." value="{{ search_query }}">
-                </div>
-            </div>
-            <div class="col-md-3">
-                <select class="form-select" name="statut">
-                    <option value="">Tous les statuts</option>
-                    <option value="Brouillon" {% if selected_statut == 'Brouillon' %}selected{% endif %}>Brouillon</option>
-                    <option value="Envoyée" {% if selected_statut == 'Envoyée' %}selected{% endif %}>Envoyée</option>
-                    <option value="Payée" {% if selected_statut == 'Payée' %}selected{% endif %}>Payée (Reçu généré)</option>
-                </select>
-            </div>
-            <div class="col-md-3">
-                <button type="submit" class="btn btn-outline-secondary w-100">
-                    <i class="fa-solid fa-filter me-2"></i>Filtrer
-                </button>
-            </div>
-            {% if search_query or selected_statut %}
-                <div class="col-md-2">
-                    <a href="{{ url_for('index') }}" class="btn btn-link text-decoration-none text-danger w-100 p-0 text-center">
-                        Effacer les filtres
-                    </a>
-                </div>
-            {% endif %}
-        </form>
-    </div>
-</div>
-
-<!-- Liste des factures -->
-<div class="card">
-    <div class="card-header d-flex justify-content-between align-items-center">
-        <span><i class="fa-solid fa-list me-2 text-primary"></i>Historique des factures</span>
-        <span class="badge bg-secondary rounded-pill">{{ factures|length }} documents</span>
-    </div>
-    <div class="card-body p-0">
-        {% if factures %}
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th class="ps-4">Numéro</th>
-                            <th>Client</th>
-                            <th>Date d'échéance</th>
-                            <th>Type de doc</th>
-                            <th>Statut</th>
-                            <th>Total TTC</th>
-                            <th class="text-end pe-4">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for facture in factures %}
-                            <tr>
-                                <td class="ps-4">
-                                    <span class="fw-bold text-dark">{{ facture.numero }}</span>
-                                    <div class="text-muted small">Créée le : {{ facture.date_creation.strftime('%d/%m/%Y') }}</div>
-                                </td>
-                                <td>
-                                    <div class="fw-semibold text-dark">{{ facture.client.nom }}</div>
-                                    <div class="text-muted small">{{ facture.client.email or '' }}</div>
-                                </td>
-                                <td>
-                                    {% if facture.date_echeance %}
-                                        <span class="text-dark small">{{ facture.date_echeance.strftime('%d/%m/%Y') }}</span>
-                                    {% else %}
-                                        <span class="text-muted small">-</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if facture.statut == 'Payée' %}
-                                        <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="fa-solid fa-receipt me-1"></i>Reçu</span>
-                                    {% else %}
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle"><i class="fa-solid fa-file-invoice me-1"></i>Facture</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    {% if facture.statut == 'Brouillon' %}
-                                        <span class="badge badge-brouillon"><i class="fa-solid fa-pen-ruler me-1"></i>{{ facture.statut }}</span>
-                                    {% elif facture.statut == 'Envoyée' %}
-                                        <span class="badge badge-envoyee"><i class="fa-solid fa-paper-plane me-1"></i>{{ facture.statut }}</span>
-                                    {% elif facture.statut == 'Payée' %}
-                                        <span class="badge badge-payee"><i class="fa-solid fa-check-circle me-1"></i>Payée (Reçu)</span>
-                                    {% endif %}
-                                </td>
-                                <td>
-                                    <span class="fw-bold text-dark">{{ "%.2f"|format(facture.total_ttc) }} €</span>
-                                    <div class="text-muted small">{{ "%.2f"|format(facture.total_ht) }} € HT</div>
-                                </td>
-                                <td class="text-end pe-4">
-                                    <div class="btn-group">
-                                        <!-- Actions de changement d'état -->
-                                        {% if facture.statut == 'Brouillon' %}
-                                            <form action="{{ url_for('update_status', facture_id=facture.id, status='Envoyée') }}" method="POST" class="d-inline">
-                                                <button type="submit" class="btn btn-sm btn-outline-primary me-1" title="Marquer comme Envoyée">
-                                                    <i class="fa-solid fa-paper-plane"></i>
-                                                </button>
-                                            </form>
-                                        {% endif %}
-                                        {% if facture.statut != 'Payée' %}
-                                            <form action="{{ url_for('update_status', facture_id=facture.id, status='Payée') }}" method="POST" class="d-inline">
-                                                <button type="submit" class="btn btn-sm btn-outline-success me-1" title="Enregistrer le paiement (Générer le reçu)">
-                                                    <i class="fa-solid fa-credit-card"></i>
-                                                </button>
-                                            </form>
-                                        {% endif %}
-
-                                        <!-- Téléchargement PDF -->
-                                        <a href="{{ url_for('download_pdf', facture_id=facture.id) }}" class="btn btn-sm btn-outline-secondary me-1" title="Télécharger le PDF" target="_blank">
-                                            <i class="fa-solid fa-file-pdf text-danger"></i> PDF
-                                        </a>
-
-                                        <!-- Modifier -->
-                                        {% if facture.statut == 'Brouillon' %}
-                                            <a href="{{ url_for('edit_facture', facture_id=facture.id) }}" class="btn btn-sm btn-outline-dark me-1" title="Modifier">
-                                                <i class="fa-solid fa-pen"></i>
-                                            </a>
-                                        {% endif %}
-
-                                        <!-- Supprimer -->
-                                        <form action="{{ url_for('delete_facture', facture_id=facture.id) }}" method="POST" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce document ?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Supprimer">
-                                                <i class="fa-solid fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
-        {% else %}
-            <div class="text-center py-5">
-                <i class="fa-solid fa-file-invoice text-muted fa-3x mb-3"></i>
-                <h5 class="text-muted">Aucune facture enregistrée</h5>
-                <p class="text-muted small mb-3">Créez votre première facture ou reçu dès maintenant.</p>
-                <a href="{{ url_for('create_facture') }}" class="btn btn-primary btn-sm">
-                    <i class="fa-solid fa-plus me-1"></i>Créer une facture
+        <div class="d-flex justify-content-center gap-3">
+            {% if session.get('user_id') %}
+                <a href="{{ url_for('index') }}" class="btn btn-corail px-4 py-2.5 fw-bold">
+                    <i class="fa-solid fa-gauge me-1"></i> Accéder à mon Tableau de Bord
                 </a>
-            </div>
-        {% endif %}
+            {% else %}
+                <a href="{{ url_for('login') }}" class="btn btn-corail px-4 py-2.5 fw-bold">
+                    <i class="fa-solid fa-right-to-bracket me-1"></i> Se connecter à mon espace
+                </a>
+                <a href="{{ url_for('register_school') }}" class="btn btn-blue-outline px-4 py-2.5 fw-bold">
+                    <i class="fa-solid fa-plus-circle me-1"></i> Activer une école
+                </a>
+            {% endif %}
+        </div>
     </div>
 </div>
 {% endblock %}

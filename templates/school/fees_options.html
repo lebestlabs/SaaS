@@ -1,0 +1,101 @@
+{% extends "layout.html" %}
+
+{% block title %}Frais Optionnels{% endblock %}
+{% block page_title %}Gestion des Services & Frais Optionnels{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form to create a FeeOption -->
+    <div class="col-lg-5 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-plus-circle text-success me-2"></i>Nouveau service optionnel</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('school_fees_options_create') }}">
+                    <div class="mb-3">
+                        <label for="name" class="form-label small fw-semibold">Nom de l'option (ex: Cantine, Transport...)</label>
+                        <input type="text" class="form-control" id="name" name="name" required placeholder="ex: Service de Cantine Mensuel">
+                    </div>
+                    <div class="mb-4">
+                        <label for="amount" class="form-label small fw-semibold">Montant annuel de l'option (CFA)</label>
+                        <input type="number" class="form-control" id="amount" name="amount" required value="0">
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Ajouter l'Option au catalogue</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Subscribe Student Form -->
+        <div class="card shadow-sm border-0 rounded-4 mt-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-user-plus text-primary me-2"></i>Souscrire un élève</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('school_fees_options_subscribe') }}">
+                    <div class="mb-3">
+                        <label for="student_id" class="form-label small fw-semibold">Élève</label>
+                        <select class="form-select" id="student_id" name="student_id" required>
+                            <option value="">Sélectionner un élève...</option>
+                            {% for student in students %}
+                            <option value="{{ student.id }}">{{ student.nom }} {{ student.prenom }} ({{ student.classe.name }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label for="fee_option_id" class="form-label small fw-semibold">Service Optionnel</label>
+                        <select class="form-select" id="fee_option_id" name="fee_option_id" required>
+                            <option value="">Sélectionner une option...</option>
+                            {% for option in options %}
+                            <option value="{{ option.id }}">{{ option.name }} ({{ option.amount }} CFA)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-blue-outline btn-sm w-100 py-2">Inscrire l'élève au service</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active options list -->
+    <div class="col-lg-7 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-list-ul text-primary me-2"></i>Catalogue des Frais Optionnels</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Option / Service</th>
+                                <th>Montant Annuel</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for option in options %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ option.name }}</td>
+                                <td>{{ option.amount }} CFA</td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('school_fees_options_delete', option_id=option.id) }}">
+                                        <button type="submit" class="btn btn-light btn-sm" onclick="return confirm('Supprimer cette option supprimera les inscriptions des élèves à ce service ?');">
+                                            <i class="fa-solid fa-trash text-danger"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center py-4 text-muted">Aucune option enregistrée dans le catalogue.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

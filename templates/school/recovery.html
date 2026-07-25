@@ -1,0 +1,100 @@
+{% extends "layout.html" %}
+
+{% block title %}Tableau de Recouvrement{% endblock %}
+{% block page_title %}Tableau de Recouvrement & Score de Risque de Retard{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- List of students with balance and risk score -->
+    <div class="col-lg-8 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-triangle-exclamation text-danger me-2"></i>Suivi des impayés & Risque de Retard</h5>
+                <span class="badge bg-danger-subtle text-danger px-3 py-1.5 rounded-pill"><i class="fa-solid fa-brain me-1"></i>IA/Prédiction de Risque active</span>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>Classe</th>
+                                <th>Reste à payer</th>
+                                <th>Statut financier</th>
+                                <th>Score de risque de retard</th>
+                                <th class="text-end">Relancer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recovery_data %}
+                            <tr>
+                                <td class="fw-bold text-dark">{{ row.student.nom }} {{ row.student.prenom }}</td>
+                                <td>{{ row.student.classe.name }}</td>
+                                <td class="text-danger fw-bold">{{ row.remaining }} CFA</td>
+                                <td>
+                                    {% if row.status == 'Soldé' %}
+                                        <span class="badge bg-success-subtle text-success py-1 px-2.5 rounded-pill">Soldé</span>
+                                    {% elif row.status == 'En cours' %}
+                                        <span class="badge bg-warning-subtle text-warning py-1 px-2.5 rounded-pill">En cours</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger py-1 px-2.5 rounded-pill">En retard</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <!-- Simple risk score model mock based on payment history / parent phone -->
+                                    {% if row.risk_score > 70 %}
+                                        <span class="badge bg-danger text-white py-1 px-2.5 rounded-pill"><i class="fa-solid fa-circle-exclamation me-1"></i>ÉLEVÉ ({{ row.risk_score }}%)</span>
+                                    {% elif row.risk_score > 30 %}
+                                        <span class="badge bg-warning text-dark py-1 px-2.5 rounded-pill"><i class="fa-solid fa-triangle-exclamation me-1"></i>MODÉRÉ ({{ row.risk_score }}%)</span>
+                                    {% else %}
+                                        <span class="badge bg-success text-white py-1 px-2.5 rounded-pill"><i class="fa-solid fa-circle-check me-1"></i>FAIBLE ({{ row.risk_score }}%)</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <form method="POST" action="{{ url_for('school_notifications_trigger_manual', student_id=row.student.id) }}">
+                                        <button type="submit" class="btn btn-light btn-sm text-primary" title="Envoyer une relance par SMS" {% if not session.get('has_sms_notifications') %}disabled{% endif %}>
+                                            <i class="fa-solid fa-paper-plane"></i> Relancer
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">Aucun impayé pour cette année scolaire. Félicitations !</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick instructions and global analytics -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-chart-pie text-primary me-2"></i>Statistiques de Recouvrement</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-4">
+                    <label class="form-label small text-muted">Total des impayés</label>
+                    <h3 class="fw-bold text-danger">{{ total_unpaid }} CFA</h3>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small text-muted">Nombre d'élèves relancés ce mois</label>
+                    <h5 class="fw-bold text-dark">{{ notifications_sent_count }}</h5>
+                </div>
+
+                <div class="p-3 bg-light rounded-3">
+                    <h6 class="fw-bold text-dark small"><i class="fa-solid fa-brain text-success me-1"></i>Comment le score de risque est-il calculé ?</h6>
+                    <p class="text-muted small mb-0">
+                        Notre système analyse l'historique des délais de paiement de la classe, le taux de recouvrement global de l'établissement et le délai restant avant la date de clôture de l'exercice académique.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

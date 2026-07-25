@@ -1,0 +1,140 @@
+{% extends "layout.html" %}
+
+{% block title %}Comptables & Permissions{% endblock %}
+{% block page_title %}Gestion des Utilisateurs & Habilitations (RBAC){% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Left: Create User Form & Users List -->
+    <div class="col-lg-4 mb-4">
+        <!-- Create User Card -->
+        <div class="card shadow-sm border-0 rounded-4 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-user-plus text-success me-2"></i>Créer un collaborateur</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('school_users_create') }}">
+                    <div class="mb-3">
+                        <label for="username" class="form-label small fw-semibold">Nom d'utilisateur (Identifiant)</label>
+                        <input type="text" class="form-control" id="username" name="username" placeholder="ex: jean_comptable" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="email" class="form-label small fw-semibold">Adresse Email</label>
+                        <input type="email" class="form-control" id="email" name="email" placeholder="jean@ecole.edu" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label small fw-semibold">Mot de passe temporaire</label>
+                        <input type="password" class="form-control" id="password" name="password" minlength="6" required placeholder="••••••••">
+                    </div>
+                    <div class="mb-4">
+                        <label for="role" class="form-label small fw-semibold">Rôle par défaut</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option value="COMPTABLE">Comptable</option>
+                            <option value="CAISSIER">Caissier(ère)</option>
+                            <option value="ECONOME">Économe</option>
+                            <option value="SECRETAIRE">Secrétaire</option>
+                            <option value="ADMIN_ECOLE">Administrateur École</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Enregistrer le collaborateur</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Users List -->
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Collaborateurs actifs</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for u in users %}
+                    <li class="list-group-item d-flex align-items-center justify-content-between py-3">
+                        <div>
+                            <div class="fw-bold text-dark">{{ u.username }}</div>
+                            <div class="text-muted small">Rôle: <span class="badge bg-light text-dark">{{ u.role }}</span></div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <a href="{{ url_for('school_users', select_user_id=u.id) }}" class="btn btn-light btn-sm" title="Configurer les permissions">
+                                <i class="fa-solid fa-shield text-warning"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('school_users_delete', user_id=u.id) }}">
+                                <button type="submit" class="btn btn-light btn-sm" onclick="return confirm('Désactiver ce collaborateur ?');">
+                                    <i class="fa-solid fa-user-minus text-danger"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Matrice de Permissions Granulaires -->
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3 d-flex align-items-center justify-content-between">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-shield-halved text-danger me-2"></i>Surcharges de Droits & Privilèges</h5>
+                {% if selected_user %}
+                    <span class="badge bg-warning text-dark py-1.5 px-3 rounded-pill">Utilisateur ciblé: {{ selected_user.username }}</span>
+                {% else %}
+                    <span class="badge bg-secondary-subtle text-secondary py-1.5 px-3 rounded-pill">Veuillez sélectionner un utilisateur</span>
+                {% endif %}
+            </div>
+            <div class="card-body p-4">
+                {% if selected_user %}
+                    <form method="POST" action="{{ url_for('school_users_permissions_save', user_id=selected_user.id) }}">
+                        <p class="text-muted small mb-4">
+                            L'attribution d'un rôle est globale. Ci-dessous, vous pouvez surcharger de manière granulaire et individuelle (case par case) les permissions spécifiques pour <strong>{{ selected_user.username }}</strong>.
+                        </p>
+
+                        <!-- Permissions grouped by Category -->
+                        {% for cat, perms in grouped_permissions.items() %}
+                        <div class="mb-4 border rounded p-3 bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                                <h6 class="fw-bold text-dark mb-0"><i class="fa-solid fa-folder-open me-2 text-primary"></i>{{ cat }}</h6>
+                                <div>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0.5 px-2" onclick="checkAllCategory('{{ cat | replace(' ', '_') }}', true)">Tout cocher</button>
+                                    <button type="button" class="btn btn-xs btn-outline-secondary py-0.5 px-2" onclick="checkAllCategory('{{ cat | replace(' ', '_') }}', false)">Tout décocher</button>
+                                </div>
+                            </div>
+                            <div class="row g-2">
+                                {% for p_code, p_label, p_desc in perms %}
+                                <div class="col-md-6">
+                                    <div class="form-check form-switch bg-white p-2.5 rounded border shadow-xs">
+                                        <input class="form-check-input perm-chk-{{ cat | replace(' ', '_') }}" type="checkbox" id="perm_{{ p_code }}" name="permissions[]" value="{{ p_code }}" {% if p_code in user_granted_codes %}checked{% endif %}>
+                                        <label class="form-check-label small fw-semibold text-dark" for="perm_{{ p_code }}">{{ p_label }}</label>
+                                        <div class="text-muted small" style="font-size: 0.7rem; margin-left: 2rem;">{{ p_desc }}</div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <button type="submit" class="btn btn-corail btn-sm px-4 py-2"><i class="fa-solid fa-save me-1"></i>Enregistrer les privilèges</button>
+                    </form>
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-lock-open fs-1 mb-3 text-secondary"></i>
+                        <p class="mb-0">Aucun collaborateur sélectionné.</p>
+                        <p class="small text-muted mt-1">Cliquez sur le bouclier jaune <i class="fa-solid fa-shield text-warning"></i> à côté d'un utilisateur de la liste de gauche pour configurer ses permissions sur-mesure.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function checkAllCategory(catClass, checkState) {
+        const checkboxes = document.querySelectorAll('.perm-chk-' + catClass);
+        checkboxes.forEach(chk => {
+            chk.checked = checkState;
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "layout.html" %}
+
+{% block title %}Mon Abonnement SaaS{% endblock %}
+{% block page_title %}Mon Abonnement & Licences{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Subscription Card -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-gem text-warning me-2"></i>Détails du Plan Actif</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if active_sub %}
+                    <div class="text-center py-3 mb-4 bg-light rounded-4 border">
+                        <span class="text-muted small uppercase fw-bold">Plan Actuel</span>
+                        <h2 class="fw-bold text-primary mt-1">{{ active_sub.plan.name }}</h2>
+                        <p class="text-muted small mb-0">Souscrit le: {{ active_sub.start_date.strftime('%d/%m/%Y') }}</p>
+                        <p class="text-danger fw-bold small mt-1">
+                            {% if active_sub.end_date %}
+                                Expire le: {{ active_sub.end_date.strftime('%d/%m/%Y') }}
+                            {% else %}
+                                Sans date d'expiration
+                            {% endif %}
+                        </p>
+                    </div>
+
+                    <h6 class="fw-bold text-dark mb-3">Fonctionnalités incluses dans votre formule :</h6>
+                    <ul class="list-group list-group-flush mb-4 rounded border">
+                        {% for feature in features_list %}
+                        <li class="list-group-item d-flex align-items-center justify-content-between small">
+                            <span><i class="fa-solid fa-check-circle text-success me-2"></i>{{ feature }}</span>
+                            <span class="badge bg-success-subtle text-success">Actif</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="alert alert-danger">
+                        Aucun abonnement actif trouvé. Veuillez contacter le Super Admin pour activer votre école.
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Upgrade / Request SaaS Card -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-rocket text-danger me-2"></i>Passer à la vitesse supérieure</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Débloquez des fonctionnalités premium telles que l'importation Excel d'élèves en lot, l'envoi automatique de reçus par SMS, et le score de prédiction préventif des retards de paiement.
+                </p>
+
+                <div class="border rounded p-3 mb-3 bg-white shadow-sm">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-warning text-dark fw-bold">STANDARD</span>
+                        <span class="fw-bold text-primary">Abonnement Annuel</span>
+                    </div>
+                    <p class="text-muted small mb-0">Illimité d'élèves, 5 comptables max, importation d'élèves, relances SMS basiques.</p>
+                </div>
+
+                <div class="border rounded p-3 mb-4 bg-white shadow-sm border-warning">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge bg-danger text-white fw-bold" style="background-color: var(--color-accent) !important;">PREMIUM</span>
+                        <span class="fw-bold text-success">Abonnement Annuel</span>
+                    </div>
+                    <p class="text-muted small mb-0">Illimité d'élèves & comptables, SMS illimités, double authentification, rapports de caisse quotidiens automatisés.</p>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center border">
+                    <p class="small text-muted mb-2">Contactez votre administrateur général pour changer de plan :</p>
+                    <a href="mailto:superadmin@scolarzen.com" class="btn btn-corail btn-sm"><i class="fa-solid fa-envelope me-1"></i>Contacter le Support SaaS</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

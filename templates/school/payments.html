@@ -1,0 +1,212 @@
+{% extends "layout.html" %}
+
+{% block title %}Nouveau Paiement{% endblock %}
+{% block page_title %}Formulaire d'Encaissement & Émission de Reçus{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Recording Payment Form -->
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-cash-register text-success me-2"></i>Enregistrer un versement</h5>
+            </div>
+            <div class="card-body p-4">
+                <!-- Search and select student -->
+                <div class="mb-4 bg-light p-3 rounded-3 border">
+                    <label for="student_search" class="form-label small fw-bold"><i class="fa-solid fa-magnifying-glass me-1"></i>Rechercher l'élève (Nom ou Matricule)</label>
+                    <select class="form-select" id="student_select" onchange="loadStudentFinancials()">
+                        <option value="">Sélectionner un élève...</option>
+                        {% for student in students %}
+                        <option value="{{ student.id }}"
+                                data-matricule="{{ student.matricule }}"
+                                data-statut="{{ student.statut }}"
+                                data-level="{{ student.level.name }}"
+                                data-exam="{% if student.level.is_exam %}Oui{% else %}Non{% endif %}"
+                                data-classe="{{ student.classe.name }}"
+                                data-total-due="{{ student.get_total_due(active_year) }}"
+                                data-total-paid="{{ student.get_total_paid(active_year) }}"
+                                data-remaining="{{ student.get_remaining_due(active_year) }}">
+                            {{ student.nom }} {{ student.prenom }} (Classe: {{ student.classe.name }} - Matricule: {{ student.matricule }})
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <form method="POST" action="{{ url_for('payments_create') }}">
+                    <input type="hidden" id="student_id" name="student_id">
+
+                    <!-- Loaded Student Details (Read-only Preview) -->
+                    <div id="student_preview_panel" style="display: none;">
+                        <h6 class="fw-bold text-secondary mb-3"><i class="fa-solid fa-info-circle text-primary me-1"></i>Informations Élève Chargées</h6>
+                        <div class="row g-2 mb-3">
+                            <div class="col-md-6 small">
+                                <span class="text-muted">Matricule :</span> <strong id="preview_matricule" class="text-dark"></strong>
+                            </div>
+                            <div class="col-md-6 small">
+                                <span class="text-muted">Niveau :</span> <strong id="preview_level" class="text-dark"></strong>
+                            </div>
+                            <div class="col-md-6 small">
+                                <span class="text-muted">Classe :</span> <strong id="preview_classe" class="text-dark"></strong>
+                            </div>
+                            <div class="col-md-6 small">
+                                <span class="text-muted">Statut :</span> <strong id="preview_statut" class="text-dark"></strong>
+                            </div>
+                        </div>
+
+                        <!-- Calculations Panel -->
+                        <div class="p-3 bg-white rounded-3 border mb-4">
+                            <div class="row text-center">
+                                <div class="col-4 border-end">
+                                    <div class="text-muted small" style="font-size: 0.7rem;">SCOLARITÉ DUE</div>
+                                    <h6 class="fw-bold text-dark mt-1"><span id="preview_total_due">0</span> CFA</h6>
+                                </div>
+                                <div class="col-4 border-end">
+                                    <div class="text-muted small" style="font-size: 0.7rem;">DÉJÀ VERSÉ</div>
+                                    <h6 class="fw-bold text-success mt-1"><span id="preview_total_paid">0</span> CFA</h6>
+                                </div>
+                                <div class="col-4">
+                                    <div class="text-muted small" style="font-size: 0.7rem;">RESTE À VERSER</div>
+                                    <h6 class="fw-bold text-danger mt-1"><span id="preview_remaining">0</span> CFA</h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Payment inputs -->
+                        <div class="mb-3">
+                            <label for="amount" class="form-label small fw-semibold">Montant à verser (CFA)</label>
+                            <input type="number" class="form-control" id="amount" name="amount" required value="0" min="1" oninput="calculateNewBalance()">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="payment_mode" class="form-label small fw-semibold">Mode de règlement</label>
+                                <select class="form-select" id="payment_mode" name="payment_mode" required>
+                                    <option value="Espèces">Espèces</option>
+                                    <option value="Mobile Money">Mobile Money</option>
+                                    <option value="Chèque">Chèque</option>
+                                    <option value="Virement">Virement</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="transaction_reference" class="form-label small fw-semibold">Référence transaction (si applicable)</label>
+                                <input type="text" class="form-control" id="transaction_reference" name="transaction_reference" placeholder="ex: Wave REF-831">
+                            </div>
+                        </div>
+
+                        <!-- New Balance simulation -->
+                        <div class="alert alert-secondary py-2 small d-flex justify-content-between">
+                            <span>Solde final simulé après ce versement:</span>
+                            <strong class="text-dark"><span id="preview_simulated_balance">0</span> CFA</strong>
+                        </div>
+
+                        <button type="submit" class="btn btn-corail btn-sm w-100 py-2.5">
+                            <i class="fa-solid fa-check-double me-1"></i> Valider l'encaissement & Générer le Reçu
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payments List & History -->
+    <div class="col-lg-6 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-receipt text-primary me-2"></i>Historique des derniers reçus émis</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Élève</th>
+                                <th>N° Reçu</th>
+                                <th>Montant</th>
+                                <th>Date</th>
+                                <th class="text-end">Imprimer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for payment in payments %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ payment.student.nom }} {{ payment.student.prenom }}</div>
+                                    <div class="text-muted small">Classe: {{ payment.student.classe.name }}</div>
+                                </td>
+                                <td>
+                                    <code class="small text-primary font-monospace">{{ payment.receipt_number }}</code>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success-subtle text-success fw-bold">{{ payment.amount }} CFA</span>
+                                    <div class="text-muted small" style="font-size: 0.7rem;">Mode: {{ payment.payment_mode }}</div>
+                                </td>
+                                <td class="small text-muted">{{ payment.payment_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('payments_receipt_pdf', payment_id=payment.id) }}" class="btn btn-light btn-sm text-danger" target="_blank" title="Imprimer le reçu officiel">
+                                        <i class="fa-solid fa-file-pdf fs-5"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted">Aucun reçu émis récemment.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function loadStudentFinancials() {
+        const select = document.getElementById('student_select');
+        const selectedOption = select.options[select.selectedIndex];
+
+        if (!selectedOption || select.value === '') {
+            document.getElementById('student_preview_panel').style.display = 'none';
+            return;
+        }
+
+        const studentId = select.value;
+        const matricule = selectedOption.getAttribute('data-matricule');
+        const statut = selectedOption.getAttribute('data-statut');
+        const level = selectedOption.getAttribute('data-level');
+        const classe = selectedOption.getAttribute('data-classe');
+        const totalDue = parseFloat(selectedOption.getAttribute('data-total-due') || '0');
+        const totalPaid = parseFloat(selectedOption.getAttribute('data-total-paid') || '0');
+        const remaining = parseFloat(selectedOption.getAttribute('data-remaining') || '0');
+
+        // Set inputs
+        document.getElementById('student_id').value = studentId;
+        document.getElementById('preview_matricule').innerText = matricule;
+        document.getElementById('preview_statut').innerText = statut;
+        document.getElementById('preview_level').innerText = level;
+        document.getElementById('preview_classe').innerText = classe;
+
+        document.getElementById('preview_total_due').innerText = totalDue.toLocaleString();
+        document.getElementById('preview_total_paid').innerText = totalPaid.toLocaleString();
+        document.getElementById('preview_remaining').innerText = remaining.toLocaleString();
+
+        document.getElementById('amount').value = remaining;
+        document.getElementById('preview_simulated_balance').innerText = '0';
+
+        document.getElementById('student_preview_panel').style.display = 'block';
+    }
+
+    function calculateNewBalance() {
+        const select = document.getElementById('student_select');
+        const selectedOption = select.options[select.selectedIndex];
+        const remaining = parseFloat(selectedOption.getAttribute('data-remaining') || '0');
+        const inputAmount = parseFloat(document.getElementById('amount').value || '0');
+
+        const newBalance = Math.max(0, remaining - inputAmount);
+        document.getElementById('preview_simulated_balance').innerText = newBalance.toLocaleString();
+    }
+</script>
+{% endblock %}

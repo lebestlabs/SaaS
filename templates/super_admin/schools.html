@@ -1,0 +1,127 @@
+{% extends "layout.html" %}
+
+{% block title %}Gestion des Écoles{% endblock %}
+{% block page_title %}Gestion des établissements scolaires{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Form to create a school -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-plus-circle text-success me-2"></i>Créer une école</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('super_admin_school_create') }}">
+                    <div class="mb-3">
+                        <label for="nom" class="form-label small fw-semibold">Nom de l'école</label>
+                        <input type="text" class="form-control" id="nom" name="nom" placeholder="ex: Groupe Scolaire d'Abidjan" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="code_etablissement" class="form-label small fw-semibold">Code Établissement</label>
+                        <input type="text" class="form-control" id="code_etablissement" name="code_etablissement" placeholder="ex: GS-ABJ-01">
+                    </div>
+                    <div class="mb-3">
+                        <label for="ville" class="form-label small fw-semibold">Ville</label>
+                        <input type="text" class="form-control" id="ville" name="ville" placeholder="ex: Abidjan, Yamoussoukro" value="Abidjan" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="drena_zone" class="form-label small fw-semibold">DRENA / Zone</label>
+                        <input type="text" class="form-control" id="drena_zone" name="drena_zone" placeholder="ex: DRENA Abidjan 1">
+                    </div>
+                    <div class="mb-3">
+                        <label for="contact_telephone" class="form-label small fw-semibold">Téléphone de contact</label>
+                        <input type="text" class="form-control" id="contact_telephone" name="contact_telephone" placeholder="ex: +225 01 02 03 04 05">
+                    </div>
+                    <div class="mb-3">
+                        <label for="contact_email" class="form-label small fw-semibold">Email de contact</label>
+                        <input type="email" class="form-control" id="contact_email" name="contact_email" placeholder="contact@ecole.edu">
+                    </div>
+                    <div class="mb-3">
+                        <label for="code_acces" class="form-label small fw-semibold">Code d'accès (4 chiffres)</label>
+                        <input type="text" class="form-control text-center fw-bold bg-light" id="code_acces" name="code_acces" value="{{ generated_code }}" maxlength="4" required>
+                        <div class="form-text small text-muted">Ce code à 4 chiffres servira pour l'inscription de l'Admin École.</div>
+                    </div>
+                    <button type="submit" class="btn btn-corail btn-sm w-100 py-2">Enregistrer & Générer l'école</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Schools list -->
+    <div class="col-lg-8 mb-4">
+        <div class="card custom-table-card">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-school text-primary me-2"></i>Écoles enregistrées</h5>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-custom mb-0">
+                        <thead>
+                            <tr>
+                                <th>Établissement</th>
+                                <th>Ville</th>
+                                <th>Code Accès</th>
+                                <th>DRENA</th>
+                                <th>Abonnement Actuel</th>
+                                <th>Statut</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for school in schools %}
+                            <tr>
+                                <td>
+                                    <div class="fw-bold text-dark">{{ school.nom }}</div>
+                                    <div class="text-muted small">Code: {{ school.code_etablissement or '-' }}</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary-subtle text-secondary">{{ school.ville or 'Abidjan' }}</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-dark font-monospace fs-6 px-3 border">{{ school.code_acces }}</span>
+                                </td>
+                                <td>{{ school.drena_zone or '-' }}</td>
+                                <td>
+                                    {% if school.active_subscription %}
+                                        <span class="badge bg-primary-subtle text-primary">{{ school.active_subscription.plan.name }}</span>
+                                        <div class="text-muted small" style="font-size: 0.7rem;">Exp: {{ school.active_subscription.end_date or 'Jamais' }}</div>
+                                    {% else %}
+                                        <span class="badge bg-secondary-subtle text-secondary">Aucun</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if school.status == 'ACTIVE' %}
+                                        <span class="badge bg-success-subtle text-success">Actif</span>
+                                    {% else %}
+                                        <span class="badge bg-danger-subtle text-danger">Suspendu</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-1">
+                                        <form method="POST" action="{{ url_for('super_admin_school_toggle', school_id=school.id) }}">
+                                            <button type="submit" class="btn btn-light btn-sm" title="Activer / Désactiver">
+                                                <i class="fa-solid {% if school.status == 'ACTIVE' %}fa-toggle-on text-success{% else %}fa-toggle-off text-muted{% endif %} fs-5"></i>
+                                            </button>
+                                        </form>
+                                        <form method="POST" action="{{ url_for('super_admin_school_regenerate_code', school_id=school.id) }}">
+                                            <button type="submit" class="btn btn-light btn-sm" title="Régénérer le code" onclick="return confirm('Régénérer le code d\'accès à 4 chiffres ?');">
+                                                <i class="fa-solid fa-arrows-rotate text-warning"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center py-4 text-muted">Aucune école enregistrée.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

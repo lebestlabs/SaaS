@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block title %}Portail Parent{% endblock %}
+{% block page_title %}Espace Suivi Parent d'Élèves{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0 rounded-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-child text-primary me-2"></i>Mes Enfants Scolarisés</h5>
+            </div>
+            <div class="card-body p-4">
+                {% if children %}
+                    {% for child in children %}
+                    <div class="p-4 border rounded-4 mb-4 bg-light shadow-xs">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="fw-bold text-dark mb-1">{{ child.nom }} {{ child.prenom }}</h5>
+                                <p class="text-muted small mb-0">Classe : <strong>{{ child.classe.name }}</strong> | Matricule : <span class="font-monospace fw-semibold">{{ child.matricule }}</span></p>
+                            </div>
+                            <span class="badge {% if child.get_payment_status(active_year) == 'Soldé' %}bg-success-subtle text-success{% elif child.get_payment_status(active_year) == 'En cours' %}bg-warning-subtle text-warning{% else %}bg-danger-subtle text-danger{% endif %} py-1.5 px-3 rounded-pill">
+                                Statut: {{ child.get_payment_status(active_year) }}
+                            </span>
+                        </div>
+
+                        <!-- Financial status per child -->
+                        <div class="row text-center bg-white border p-3 rounded-3 g-2">
+                            <div class="col-4 border-end">
+                                <span class="text-muted small" style="font-size: 0.75rem;">TOTAL SCOLARITÉ</span>
+                                <h6 class="fw-bold text-dark mt-1">{{ child.get_total_due(active_year) }} CFA</h6>
+                            </div>
+                            <div class="col-4 border-end">
+                                <span class="text-muted small" style="font-size: 0.75rem;">VERSÉ À CE JOUR</span>
+                                <h6 class="fw-bold text-success mt-1">{{ child.get_total_paid(active_year) }} CFA</h6>
+                            </div>
+                            <div class="col-4">
+                                <span class="text-muted small" style="font-size: 0.75rem;">RESTE À DEVOIR</span>
+                                <h6 class="fw-bold text-danger mt-1">{{ child.get_remaining_due(active_year) }} CFA</h6>
+                            </div>
+                        </div>
+
+                        <!-- Payments logs link -->
+                        <div class="mt-3 text-end">
+                            <a href="{{ url_for('parent_payments') }}" class="btn btn-outline-secondary btn-sm rounded-pill px-3">
+                                <i class="fa-solid fa-clock-rotate-left me-1"></i> Voir l'historique des reçus émis
+                            </a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="text-center py-5 text-muted">
+                        <i class="fa-solid fa-person-circle-question fs-1 mb-3 text-secondary"></i>
+                        <p class="mb-0">Aucun enfant n'est rattaché à votre numéro de contact parent.</p>
+                        <p class="small text-muted mt-1">Veuillez vous assurer que l'établissement a correctement enregistré votre contact téléphonique dans la fiche élève.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Parent guidelines -->
+    <div class="col-lg-4 mb-4">
+        <div class="card border-0 shadow-sm rounded-4">
+            <div class="card-header bg-white border-bottom py-3">
+                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-info-circle text-primary me-2"></i>Informations Parent</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted small">
+                    Bienvenue sur le portail de suivi financier de vos enfants. Toutes les transactions enregistrées par la caisse de l'école sont répercutées en temps réel.
+                </p>
+
+                <div class="p-3 bg-light rounded-3">
+                    <h6 class="fw-bold text-dark small"><i class="fa-solid fa-wallet text-success me-1"></i>Paiement Mobile Money</h6>
+                    <p class="text-muted small mb-0">
+                        Pour tout règlement via Orange Money, MTN MoMo ou Wave, veuillez vous présenter à la caisse d'établissement ou utiliser nos canaux de relance sécurisés.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
